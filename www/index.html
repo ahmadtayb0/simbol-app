@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0A141A" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="سیمبوڵ — پلاتفۆرمی 3Dی قورئانی پیرۆز" />
+  <meta property="og:title" content="سومبول — پلاتفۆرمی 3Dی قورئانی پیرۆز" />
   <meta property="og:description" content="قورئانی پیرۆز بە تەفسیری کوردی، ٢٢ چیرۆک، ٢٤٠ فەرموودە، قیبلەنما و کاتی بانگ بە دۆخی بێ دەنگ و ئۆفلاین." />
-  <title>سیمبوڵ — پلاتفۆرمی 3Dی قورئانی پیرۆز</title>
+  <title>سومبول — پلاتفۆرمی 3Dی قورئانی پیرۆز</title>
   <link id="pwaManifest" rel="manifest" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Scheherazade+New:wght@500;600;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
@@ -144,7 +144,12 @@
     .hub-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
     .hub-title { color: var(--gold); font-size: 20px; font-weight: 800; }
 
-    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 16px; }
+    /* ٣ ئایکۆن لە دوای ٣ بۆ هەر ١٧ بەشەکە */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
     .icon-tile {
       --rx: 0deg; --ry: 0deg; --glow-x: 50%; --glow-y: 50%;
       position: relative; overflow: hidden;
@@ -248,31 +253,32 @@
     .page-head-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .page-head h2 { color: var(--gold); font-size: 22px; font-family: 'Noto Naskh Arabic', serif; }
 
+    /* خوێنەری قورئانی پیرۆز بە شێوەی مەصحەف */
     .single-spread { display: block; }
     .leaf.single-leaf {
       width: 100%;
       background: linear-gradient(180deg, #FFFDF7, var(--paper)); color: var(--ink);
-      border: 2px solid var(--paper-border); border-radius: 22px; padding: 26px 26px 20px;
-      min-height: 58vh; max-height: 74vh; overflow-y: auto;
-      font-family: var(--quran-font); font-size: calc(28px * var(--quran-font-scale));
-      line-height: 2.45; text-align: justify; text-align-last: center;
+      border: 2px solid var(--paper-border); border-radius: 22px; padding: 28px 28px 22px;
+      min-height: 62vh; max-height: 76vh; overflow-y: auto;
+      font-family: var(--quran-font); font-size: calc(30px * var(--quran-font-scale));
+      line-height: 2.5; text-align: justify; text-align-last: center;
       cursor: pointer; touch-action: pan-y;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.45), inset 0 0 0 6px rgba(212, 175, 55, 0.14);
+      box-shadow: 0 22px 50px rgba(0,0,0,0.48), inset 0 0 0 6px rgba(212, 175, 55, 0.14);
       transition: transform 0.28s ease, opacity 0.28s ease;
     }
     .leaf.single-leaf.turning { opacity: 0.35; transform: translateX(-18px); }
     .surah-banner {
-      margin: 0 auto 18px; padding: 12px 18px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(16, 44, 58, 0.12));
-      border: 1.5px solid rgba(168, 125, 22, 0.55);
+      margin: 0 auto 18px; padding: 14px 20px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(16, 44, 58, 0.12));
+      border: 1.5px solid rgba(168, 125, 22, 0.6);
       font-family: var(--ui-font); text-align: center;
     }
-    .surah-banner-title { font-family: 'Noto Naskh Arabic', serif; font-size: 26px; font-weight: 700; color: #5C4008; }
-    .surah-banner-meta { font-size: 13px; color: #7C5C12; margin-top: 2px; font-weight: 700; }
+    .surah-banner-title { font-family: 'Noto Naskh Arabic', serif; font-size: 28px; font-weight: 700; color: #5C4008; }
+    .surah-banner-meta { font-size: 13px; color: #7C5C12; margin-top: 4px; font-weight: 700; }
     .bismillah-line {
       text-align: center; font-family: var(--quran-font);
-      font-size: calc(30px * var(--quran-font-scale)); color: #3A2705;
-      margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px dashed rgba(168, 125, 22, 0.35);
+      font-size: calc(32px * var(--quran-font-scale)); color: #3A2705;
+      margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px dashed rgba(168, 125, 22, 0.38);
     }
     .leaf-footer {
       margin-top: 24px; padding-top: 12px; border-top: 1px solid rgba(168, 125, 22, 0.32);
@@ -321,9 +327,9 @@
   <div class="cover-overlay" id="coverOverlay">
     <div class="cover-card">
       <div class="cover-emblem">
-        <img src="logo.jpg" alt="لۆگۆی سیمبوڵ" onerror="this.style.display='none'; this.parentElement.textContent='۞';" />
+        <img src="logo.jpg" alt="لۆگۆی سومبول" onerror="this.style.display='none'; this.parentElement.textContent='۞';" />
       </div>
-      <div class="cover-title">سیمبوڵ</div>
+      <div class="cover-title">سومبول</div>
       <div class="cover-sub">قورئانی پیرۆز • ٢٢ چیرۆکی درێژ • ٢٤٠ فەرموودە • زانستی ئیسلامی 3D</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn-gold" style="padding:12px 26px;font-size:15px;" onclick="playIconSound(); enterApp();">کردنەوەی پلاتفۆرم</button>
@@ -336,9 +342,9 @@
     <header>
       <div class="brand-wrap" onclick="playIconSound(560); goHomeHub();" title="پەڕەی سەرەکی">
         <div class="brand-orb">
-          <img src="logo.jpg" alt="سیمبوڵ" onerror="this.style.display='none'; this.parentElement.textContent='۞';" />
+          <img src="logo.jpg" alt="سومبول" onerror="this.style.display='none'; this.parentElement.textContent='۞';" />
         </div>
-        <div class="brand">سیمبوڵ</div>
+        <div class="brand">سومبول</div>
       </div>
       <div class="controls">
         <select id="dialectSelect" onchange="savePrefs(); renderGrid();">
@@ -453,7 +459,7 @@
       hadith: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/>',
       prophets: '<path d="M12 3v18M6 9l6-6 6 6"/>',
       qibla: '<circle cx="12" cy="12" r="9"/><polygon points="12,6 15,12 12,18 9,12"/>',
-      prayer: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      prayer: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
       bookmarks: '<path d="M6 4h12v16l-6-4-6 4z"/>'
     };
 
@@ -610,7 +616,7 @@
     function exportBackup() {
       playIconSound(680);
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'simbol-backup.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sombol-backup.json'; a.click();
       showToast('باکئەپی JSON داگیرا ✓');
     }
 
@@ -1007,14 +1013,14 @@
       const g = ctx.createLinearGradient(0, 0, 1080, 1080); g.addColorStop(0, '#0B1C26'); g.addColorStop(1, '#050C11');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
       ctx.strokeStyle = '#E8C068'; ctx.lineWidth = 8; ctx.strokeRect(44, 44, 992, 992);
-      ctx.fillStyle = '#E8C068'; ctx.font = 'bold 54px "Noto Naskh Arabic", serif'; ctx.textAlign = 'center'; ctx.fillText('سیمبوڵ', 540, 160);
+      ctx.fillStyle = '#E8C068'; ctx.font = 'bold 54px "Noto Naskh Arabic", serif'; ctx.textAlign = 'center'; ctx.fillText('سومبول', 540, 160);
       ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 40px "Vazirmatn", sans-serif'; ctx.fillText(title, 540, 270);
       ctx.fillStyle = '#E6EEF2'; ctx.font = '32px "Vazirmatn", sans-serif';
       const words = (body || '').split(' '); let line = '', y = 390;
       for (const w of words) { const test = line + w + ' '; if (ctx.measureText(test).width > 880) { ctx.fillText(line, 540, y); line = w + ' '; y += 54; if (y > 860) break; } else line = test; }
       ctx.fillText(line, 540, y);
       canvas.toBlob(() => {
-        const a = document.createElement('a'); a.download = 'simbol-card.png'; a.href = canvas.toDataURL('image/png'); a.click();
+        const a = document.createElement('a'); a.download = 'sombol-card.png'; a.href = canvas.toDataURL('image/png'); a.click();
         showToast('کارتی PNG داگیرا ✓');
       }, 'image/png');
     }
@@ -1274,7 +1280,7 @@
       const icon192 = await loadPwaIconDataUrl('./logo.jpg', 192);
       const icon512 = await loadPwaIconDataUrl('./logo.jpg', 512);
       const manifestBlob = new Blob([JSON.stringify({
-        name: 'سیمبوڵ — قورئانی پیرۆز', short_name: 'سیمبوڵ', start_url: '.', display: 'standalone',
+        name: 'سومبول — قورئانی پیرۆز', short_name: 'سومبول', start_url: '.', display: 'standalone',
         background_color: '#060E14', theme_color: '#0A141A',
         icons: [
           { src: icon192, sizes: '192x192', type: 'image/png' },
@@ -1286,7 +1292,7 @@
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const swCode = `
-        const CACHE = 'simbol-cache-v9-logo';
+        const CACHE = 'sombol-cache-v10-logo';
         self.addEventListener('install', e => {
           self.skipWaiting();
           e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './logo.jpg', './data.js', './data_2.js', './data_3.js', './data_4.js']).catch(() => {})));
