@@ -1,21 +1,25 @@
-name: Build Simbol Android APK
+name: Build Sonbol Android APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -23,22 +27,59 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      - name: Prepare Android project
+      - name: Sync Sonbol app name & config
         run: |
-          if [ ! -d "android" ]; then npx cap add android; fi
-          npx cap copy android
+          node -e '
+            const fs = require("fs");
+            const cfgPath = "capacitor.config.json";
+            if (fs.existsSync(cfgPath)) {
+              const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+              cfg.appName = "سونبول";
+              cfg.webDir = "www";
+              fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + "\n");
+            }
+          '
+          if [ -f android/app/src/main/res/values/strings.xml ]; then
+            python3 -c '
+              import re, pathlib
+              p = pathlib.Path("android/app/src/main/res/values/strings.xml")
+              txt = p.read_text(encoding="utf-8")
+              txt = re.sub(r"<string name=\"app_name\">.*?</string>", "<string name=\"app_name\">سونبول</string>", txt)
+              p.write_text(txt, encoding="utf-8")
+            '
+          fi
 
-      - name: Generate Android App Icons from logo.jpg
+      - name: Generate Android App Icons from Sonbol logo
         run: |
-          mkdir -p assets
-          cp www/logo.jpg assets/icon.png
-          npx --yes @capacitor/assets generate --android
+          LOGO=""
+          if [ -f www/logo.png ]; then LOGO="www/logo.png";
+          elif [ -f www/logo.jpg ]; then LOGO="www/logo.jpg"; fi
+          if [ -n "$LOGO" ] && [ -d android/app/src/main/res ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "android/app/src/main/res/$dir"
+            done
+            convert "$LOGO" -resize 48x48!   android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+            convert "$LOGO" -resize 72x72!   android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+            convert "$LOGO" -resize 96x96!   android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+            convert "$LOGO" -resize 144x144! android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+            convert "$LOGO" -resize 192x192! android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            cp android/app/src/main/res/mipmap-mdpi/ic_launcher.png    android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+            cp android/app/src/main/res/mipmap-hdpi/ic_launcher.png    android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+            cp android/app/src/main/res/mipmap-xhdpi/ic_launcher.png   android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+            cp android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png  android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+            cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+          fi
+
+      - name: Capacitor Sync Android
+        run: npx cap sync android
 
       - name: Build Debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: simbol-debug-apk
+          name: sonbol-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
