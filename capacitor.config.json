@@ -1,0 +1,11 @@
+{
+  "appId": "iq.ahmadtayb.simbol",
+  "appName": "سیمبوڵ",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
