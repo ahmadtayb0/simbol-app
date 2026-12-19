@@ -33,6 +33,9 @@ jobs:
             npx cap add android
           fi
 
+      - name: Capacitor Sync Android
+        run: npx cap sync android
+
       - name: Sync Sonbol app name & strings.xml
         run: |
           node -e '
@@ -55,7 +58,7 @@ jobs:
             '
           fi
 
-      - name: Generate Android App Icons from Sonbol logo
+      - name: Apply Sonbol logo to all Android icons
         run: |
           LOGO=""
           if [ -f www/logo.png ]; then
@@ -63,25 +66,29 @@ jobs:
           elif [ -f www/logo.jpg ]; then
             LOGO="www/logo.jpg"
           fi
+
           if [ -n "$LOGO" ] && [ -d android/app/src/main/res ]; then
             sudo apt-get update && sudo apt-get install -y imagemagick
-            for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-              mkdir -p "android/app/src/main/res/$dir"
-            done
-            convert "$LOGO" -resize 48x48!   android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-            convert "$LOGO" -resize 72x72!   android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-            convert "$LOGO" -resize 96x96!   android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-            convert "$LOGO" -resize 144x144! android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-            convert "$LOGO" -resize 192x192! android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-            cp android/app/src/main/res/mipmap-mdpi/ic_launcher.png    android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
-            cp android/app/src/main/res/mipmap-hdpi/ic_launcher.png    android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
-            cp android/app/src/main/res/mipmap-xhdpi/ic_launcher.png   android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
-            cp android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png  android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
-            cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
-          fi
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml \
+                  android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
-      - name: Capacitor Sync Android
-        run: npx cap sync android
+            declare -A SIZES=(
+              ["mipmap-mdpi"]=48
+              ["mipmap-hdpi"]=72
+              ["mipmap-xhdpi"]=96
+              ["mipmap-xxhdpi"]=144
+              ["mipmap-xxxhdpi"]=192
+            )
+
+            for dir in "${!SIZES[@]}"; do
+              sz="${SIZES[$dir]}"
+              out="android/app/src/main/res/$dir"
+              mkdir -p "$out"
+              magick "$LOGO" -gravity center -crop 1:1 +repage -resize "${sz}x${sz}!" "$out/ic_launcher.png"
+              cp "$out/ic_launcher.png" "$out/ic_launcher_round.png"
+              cp "$out/ic_launcher.png" "$out/ic_launcher_foreground.png"
+            done
+          fi
 
       - name: Build Debug APK
         working-directory: android
