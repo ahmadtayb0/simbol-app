@@ -16,10 +16,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -27,7 +27,13 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      - name: Sync Sonbol app name & config
+      - name: Add Android platform if missing
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Sync Sonbol app name & strings.xml
         run: |
           node -e '
             const fs = require("fs");
@@ -52,8 +58,11 @@ jobs:
       - name: Generate Android App Icons from Sonbol logo
         run: |
           LOGO=""
-          if [ -f www/logo.png ]; then LOGO="www/logo.png";
-          elif [ -f www/logo.jpg ]; then LOGO="www/logo.jpg"; fi
+          if [ -f www/logo.png ]; then
+            LOGO="www/logo.png"
+          elif [ -f www/logo.jpg ]; then
+            LOGO="www/logo.jpg"
+          fi
           if [ -n "$LOGO" ] && [ -d android/app/src/main/res ]; then
             sudo apt-get update && sudo apt-get install -y imagemagick
             for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
