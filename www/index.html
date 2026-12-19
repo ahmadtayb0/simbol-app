@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>سونبول</title>
+  <script src="data.js"></script>
   <style>
     :root {
       --bg: #0b1320;
@@ -15,8 +16,6 @@
       --gold-soft: rgba(212, 175, 55, 0.14);
       --text: #f3f6fa;
       --muted: #a9b8cc;
-      --accent: #2c6ea5;
-      --danger: #d9534f;
       --ok: #2ea043;
       --radius: 16px;
     }
@@ -32,7 +31,6 @@
       min-height: 100vh;
     }
 
-    /* Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -92,7 +90,6 @@
 
     .icon-btn:active { transform: scale(0.97); }
 
-    /* Drawer */
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -135,7 +132,6 @@
       cursor: pointer;
     }
 
-    /* Container */
     .container {
       max-width: 980px;
       margin: 0 auto;
@@ -178,7 +174,6 @@
       white-space: nowrap;
     }
 
-    /* 3x3 Grid */
     .grid-3x3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -220,6 +215,7 @@
       display: grid;
       place-items: center;
       color: var(--gold);
+      flex-shrink: 0;
     }
 
     .tile-title {
@@ -227,7 +223,6 @@
       font-weight: 600;
     }
 
-    /* View Panel */
     .panel {
       display: none;
       background: var(--surface);
@@ -248,11 +243,26 @@
     }
 
     .list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
       background: var(--surface-2);
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 10px;
+    }
+
+    .list-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .row-actions {
@@ -284,7 +294,6 @@
       margin: 12px 0;
     }
 
-    /* Fullscreen Quran Reader */
     .reader-modal {
       display: none;
       position: fixed;
@@ -312,8 +321,19 @@
       max-width: 820px;
       width: 100%;
       margin: 0 auto;
-      line-height: 2.2;
-      font-size: 1.45rem;
+      line-height: 2.1;
+      font-size: 1.35rem;
+    }
+
+    .meta-pill {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
     }
 
     .tafseer-box {
@@ -337,7 +357,7 @@
 </head>
 <body>
 
-  <!-- SVG Icon Sprite (هەمیشە جێگیر و بێ کێشە) -->
+  <!-- SVG Icon Sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <symbol id="ico-quran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
@@ -390,6 +410,7 @@
   <header class="topbar">
     <div class="brand">
       <img
+        id="brandLogo"
         class="brand-logo"
         src="logo.jpg"
         alt="سونبول"
@@ -398,7 +419,7 @@
       <div id="fallbackLogo" class="tile-icon" style="display:none;width:40px;height:40px;border-radius:12px;">
         <svg width="22" height="22"><use href="#ico-quran"/></svg>
       </div>
-      <span class="brand-title">سونبول</span>
+      <span id="appTitle" class="brand-title">سونبول</span>
     </div>
 
     <div class="top-actions">
@@ -410,12 +431,11 @@
     </div>
   </header>
 
-  <!-- Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
   <aside id="drawer" class="drawer">
     <h3 style="margin:0 0 6px;color:var(--gold);">مینیوی سونبول</h3>
     <button class="drawer-item" onclick="closeAllPanels(); toggleDrawer(false);">سەرەتا (گریدی ٣×٣)</button>
-    <button class="drawer-item" onclick="openQuranReader(0); toggleDrawer(false);">قورئانی پیرۆز (تەواو شاشە)</button>
+    <button class="drawer-item" onclick="openQuranReader(state.lastSurah || 0); toggleDrawer(false);">قورئانی پیرۆز (تەواو شاشە)</button>
     <button class="drawer-item" onclick="openPanel('khatma'); toggleDrawer(false);">خەتمەی ٣٠ جوزء</button>
     <button class="drawer-item" onclick="openPanel('tasbih'); toggleDrawer(false);">تەسبیحی سونبول</button>
     <button class="drawer-item" onclick="exportBackup()">هەناردنی باکئەپ (JSON)</button>
@@ -437,60 +457,13 @@
     <section class="resume-card">
       <div>
         <div id="resumeTitle" style="font-weight:700;">دواهاتووی خوێندنەوە (سونبول)</div>
-        <div id="resumeSub" style="color:var(--muted);font-size:0.88rem;">هیشتا ئایەتێک دیاری نەکراوە</div>
+        <div id="resumeSub" style="color:var(--muted);font-size:0.88rem;">هیشتا سوورەتێک دیاری نەکراوە</div>
       </div>
       <button class="btn-gold" onclick="resumeReading()">کردنەوە</button>
     </section>
 
-    <!-- 3x3 Grid -->
-    <section id="gridView" class="grid-3x3">
-      <button class="tile" data-title="قورئانی پیرۆز" onclick="openQuranReader(state.lastSurah || 0)">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-quran"/></svg></div>
-        <span class="tile-title">قورئانی پیرۆز</span>
-      </button>
+    <section id="gridView" class="grid-3x3"></section>
 
-      <button class="tile" data-title="خەتمەی ٣٠ جوزء" onclick="openPanel('khatma')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-khatma"/></svg></div>
-        <span class="tile-title">خەتمەی ٣٠ جوزء</span>
-      </button>
-
-      <button class="tile" data-title="ویردی بەیانیان و ئێواران" onclick="openPanel('adhkar')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-adhkar"/></svg></div>
-        <span class="tile-title">ویردی بەیانیان و ئێواران</span>
-      </button>
-
-      <button class="tile" data-title="دڵخوازەکان" onclick="openPanel('favorites')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-fav"/></svg></div>
-        <span class="tile-title">دڵخوازەکان</span>
-      </button>
-
-      <button class="tile" data-title="دوعا پۆلینکراوەکان" onclick="openPanel('duas')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-dua"/></svg></div>
-        <span class="tile-title">دوعا پۆلینکراوەکان</span>
-      </button>
-
-      <button class="tile" data-title="تەجوید" onclick="openPanel('tajweed')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-tajweed"/></svg></div>
-        <span class="tile-title">تەجوید</span>
-      </button>
-
-      <button class="tile" data-title="تەسبیحی سونبول" onclick="openPanel('tasbih')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-tasbih"/></svg></div>
-        <span class="tile-title">تەسبیحی سونبول</span>
-      </button>
-
-      <button class="tile" data-title="حەج و عومرە" onclick="openPanel('hajj')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-hajj"/></svg></div>
-        <span class="tile-title">حەج و عومرە</span>
-      </button>
-
-      <button class="tile" data-title="سوود و زیانەکان" onclick="openPanel('benefits')">
-        <div class="tile-icon"><svg width="26" height="26"><use href="#ico-balance"/></svg></div>
-        <span class="tile-title">سوود و زیانەکان</span>
-      </button>
-    </section>
-
-    <!-- Dynamic Panel -->
     <section id="panelView" class="panel">
       <div class="panel-head">
         <h3 id="panelTitle" style="margin:0;color:var(--gold);"></h3>
@@ -500,7 +473,6 @@
     </section>
   </main>
 
-  <!-- Fullscreen Quran Reader -->
   <div id="readerModal" class="reader-modal">
     <div class="reader-bar">
       <button class="btn-sm" onclick="closeQuranReader()">داخستن</button>
@@ -518,64 +490,36 @@
 
   <script>
     const STORAGE_KEY = 'sonbol_app_state_v1';
+    const DATA = window.SONBOL_DATA || {};
 
-    const DEFAULT_SURAHS = [
-      {
-        name: 'الفاتحة',
-        ayahs: [
-          'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-          'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
-          'الرَّحْمَٰنِ الرَّحِيمِ',
-          'مَالِكِ يَوْمِ الدِّينِ',
-          'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
-          'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
-          'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'
-        ],
-        tafseer: 'سوورەتی فاتیحە دایکـی قورئانە و کۆکەرەوەی ستایش و بەندایەتی و داوای هیدایەتە لە خوا.'
-      },
-      {
-        name: 'الإخلاص',
-        ayahs: [
-          'قُلْ هُوَ اللَّهُ أَحَدٌ',
-          'اللَّهُ الصَّمَدُ',
-          'لَمْ يَلِدْ وَلَمْ يُولَدْ',
-          'وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ'
-        ],
-        tafseer: 'بەیانکردنی یەکتایی و بێهاوتایی خوای گەورە بە شێوەیەکی پوخت و ڕوون.'
-      }
+    const DEFAULT_SECTIONS = [
+      { id: 'quran', title: 'قورئانی پیرۆز', icon: 'ico-quran' },
+      { id: 'khatma', title: 'خەتمەی ٣٠ جوزء', icon: 'ico-khatma' },
+      { id: 'adhkar', title: 'ویردی بەیانیان و ئێواران', icon: 'ico-adhkar' },
+      { id: 'favorites', title: 'دڵخوازەکان', icon: 'ico-fav' },
+      { id: 'duas', title: 'دوعا پۆلینکراوەکان', icon: 'ico-dua' },
+      { id: 'tajweed', title: 'تەجوید', icon: 'ico-tajweed' },
+      { id: 'tasbih', title: 'تەسبیحی سونبول', icon: 'ico-tasbih' },
+      { id: 'hajj', title: 'حەج و عومرە', icon: 'ico-hajj' },
+      { id: 'benefits', title: 'سوود و زیانەکان', icon: 'ico-balance' }
     ];
 
-    const SURAHS = (window.SONBOL_DATA && Array.isArray(window.SONBOL_DATA.surahs) && window.SONBOL_DATA.surahs.length)
-      ? window.SONBOL_DATA.surahs
-      : DEFAULT_SURAHS;
-
-    const ADHKAR = [
-      { title: 'ویردی بەیانیان', text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.' },
-      { title: 'ویردی ئێواران', text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.' }
+    const SECTIONS = Array.isArray(DATA.sections) && DATA.sections.length ? DATA.sections : DEFAULT_SECTIONS;
+    const SURAHS = Array.isArray(DATA.surahs) && DATA.surahs.length ? DATA.surahs : [
+      { number: 1, name: 'الفاتحة', icon: 'ico-quran', ayahCount: 7, revelationType: 'مەککەیی', summary: 'کردنەوەی قورئانە.', tafseer: 'ناسینی پەروەردگار و داوای هیدایەت.' }
     ];
-
-    const DUAS = [
-      { title: 'دوعای هیدایەت', text: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا.' },
-      { title: 'دوعای لێخۆشبوون', text: 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الْغَفُورُ.' }
-    ];
-
-    const TAJWEED = [
-      { title: 'نوونی ساکین و تەنوین', text: 'چوار حوکمی سەرەکی هەیە: ئێظهار، ئیدغام، ئێقلاب، ئێخفا.' },
-      { title: 'مەددی سروشتی', text: 'بە ئەندازەی دوو حەرەکە درێژ دەکرێتەوە.' }
-    ];
-
-    const HAJJ = [
-      { title: 'ئیحرام و تەلبیە', text: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ.' },
-      { title: 'تەواف و سەعی', text: 'حەوت گەڕ بە دەوری کەعبەی پیرۆز و حەوت گەڕ لە نێوان سەفا و مەروە.' }
-    ];
-
-    const BENEFITS = [
-      { title: 'سوودی زیکر', text: 'ئارامیی دڵ و پاراستنی مرۆڤ لە غەفڵەت.' },
-      { title: 'زیانی کات بەفیڕۆدان', text: 'لەدەستدانی دەرفەتی چاکە و بەرهەمداری.' }
-    ];
+    const ADHKAR = Array.isArray(DATA.adhkar) ? DATA.adhkar : [];
+    const DUAS = Array.isArray(DATA.duas) ? DATA.duas : [];
+    const TAJWEED = Array.isArray(DATA.tajweed) ? DATA.tajweed : [];
+    const HAJJ = Array.isArray(DATA.hajj) ? DATA.hajj : [];
+    const BENEFITS = Array.isArray(DATA.benefits) ? DATA.benefits : [];
 
     let state = loadState();
-    let fontSizeRem = 1.45;
+    let fontSizeRem = 1.35;
+
+    function iconSvg(iconId, size = 24) {
+      return `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#${iconId || 'ico-quran'}"/></svg>`;
+    }
 
     function loadState() {
       try {
@@ -585,7 +529,7 @@
       return {
         lastSurah: 0,
         favorites: [],
-        khatma: Array.from({ length: 30 }, (_, i) => i + 1 === 1 ? false : false),
+        khatma: Array.from({ length: 30 }, () => false),
         tasbih: 0
       };
     }
@@ -595,10 +539,39 @@
       updateResumeCard();
     }
 
+    function applyBrand() {
+      if (DATA.appName) {
+        document.title = DATA.appName;
+        document.getElementById('appTitle').textContent = DATA.appName;
+      }
+      if (DATA.brand && DATA.brand.logo) {
+        const logoEl = document.getElementById('brandLogo');
+        logoEl.src = DATA.brand.logo;
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('gridView');
+      grid.innerHTML = SECTIONS.map(sec => `
+        <button class="tile" data-title="${sec.title}" onclick="handleSectionClick('${sec.id}')">
+          <div class="tile-icon">${iconSvg(sec.icon, 26)}</div>
+          <span class="tile-title">${sec.title}</span>
+        </button>
+      `).join('');
+    }
+
+    function handleSectionClick(id) {
+      if (id === 'quran') {
+        openQuranReader(state.lastSurah || 0);
+      } else {
+        openPanel(id);
+      }
+    }
+
     function updateResumeCard() {
       const s = SURAHS[state.lastSurah] || SURAHS[0];
       document.getElementById('resumeTitle').textContent = `دواهاتووی خوێندنەوە: ${s.name}`;
-      document.getElementById('resumeSub').textContent = `سوورەتی ژمارە ${state.lastSurah + 1}`;
+      document.getElementById('resumeSub').textContent = `سوورەتی ژمارە ${s.number || state.lastSurah + 1}`;
     }
 
     function toggleDrawer(open) {
@@ -636,9 +609,13 @@
           const done = Boolean(state.khatma[i]);
           const btn = document.createElement('button');
           btn.className = 'tile';
-          btn.style.minHeight = '76px';
+          btn.style.minHeight = '82px';
           btn.style.borderColor = done ? 'var(--ok)' : 'var(--card-border)';
-          btn.innerHTML = `<strong>جوزء ${i + 1}</strong><span style="font-size:0.82rem;color:${done ? '#5eead4' : 'var(--muted)'}">${done ? 'تەواوکراو' : 'نەکراو'}</span>`;
+          btn.innerHTML = `
+            <div class="tile-icon" style="width:36px;height:36px;">${iconSvg('ico-khatma', 19)}</div>
+            <strong>جوزء ${i + 1}</strong>
+            <span style="font-size:0.8rem;color:${done ? '#5eead4' : 'var(--muted)'}">${done ? 'تەواوکراو' : 'نەکراو'}</span>
+          `;
           btn.onclick = () => {
             state.khatma[i] = !state.khatma[i];
             saveState();
@@ -654,6 +631,7 @@
         title.textContent = 'تەسبیحی سونبول';
         body.innerHTML = `
           <div class="tasbih-box">
+            <div class="tile-icon" style="margin:0 auto 10px;">${iconSvg('ico-tasbih', 26)}</div>
             <div style="color:var(--muted);">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
             <div id="tasbihCount" class="tasbih-count">${state.tasbih}</div>
             <button class="btn-gold" style="padding:14px 28px;font-size:1.1rem;" onclick="incTasbih()">تەسبیح (+1)</button>
@@ -668,7 +646,7 @@
       if (type === 'favorites') {
         title.textContent = 'دڵخوازەکان';
         if (!state.favorites.length) {
-          body.innerHTML = '<div class="list-item">هیچ سوورەتێک لە دڵخوازەکاندا نییە.</div>';
+          body.innerHTML = `<div class="list-item"><div class="list-icon">${iconSvg('ico-fav', 20)}</div><div>هیچ سوورەتێک لە دڵخوازەکاندا نییە.</div></div>`;
           return;
         }
         state.favorites.forEach(idx => {
@@ -676,25 +654,41 @@
           if (!s) return;
           const div = document.createElement('div');
           div.className = 'list-item';
-          div.innerHTML = `<strong>${s.name}</strong><div class="row-actions"><button class="btn-sm" onclick="openQuranReader(${idx})">کردنەوە</button></div>`;
+          div.innerHTML = `
+            <div class="list-icon">${iconSvg(s.icon || 'ico-fav', 20)}</div>
+            <div style="flex:1;">
+              <strong>${s.name}</strong>
+              <div class="row-actions"><button class="btn-sm" onclick="openQuranReader(${idx})">کردنەوە</button></div>
+            </div>
+          `;
           body.appendChild(div);
         });
         return;
       }
 
       const map = {
-        adhkar: ['ویردی بەیانیان و ئێواران', ADHKAR],
-        duas: ['دوعا پۆلینکراوەکان', DUAS],
-        tajweed: ['تەجوید', TAJWEED],
-        hajj: ['حەج و عومرە', HAJJ],
-        benefits: ['سوود و زیانەکان', BENEFITS]
+        adhkar: ['ویردی بەیانیان و ئێواران', ADHKAR, 'ico-adhkar', 'note'],
+        duas: ['دوعا پۆلینکراوەکان', DUAS, 'ico-dua', 'note'],
+        tajweed: ['تەجوید', TAJWEED, 'ico-tajweed', 'summary'],
+        hajj: ['حەج و عومرە', HAJJ, 'ico-hajj', 'summary'],
+        benefits: ['سوود و زیانەکان', BENEFITS, 'ico-balance', 'summary']
       };
-      const [heading, items] = map[type] || ['بەش', []];
+
+      const cfg = map[type];
+      if (!cfg) return;
+      const [heading, items, fallbackIcon, field] = cfg;
       title.textContent = heading;
+
       items.forEach(item => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        div.innerHTML = `<strong>${item.title}</strong><p style="margin:6px 0 0;color:var(--muted);">${item.text}</p>`;
+        div.innerHTML = `
+          <div class="list-icon">${iconSvg(item.icon || fallbackIcon, 20)}</div>
+          <div style="flex:1;">
+            <strong>${item.title}</strong>
+            <p style="margin:6px 0 0;color:var(--muted);">${item[field] || item.summary || item.note || ''}</p>
+          </div>
+        `;
         body.appendChild(div);
       });
     }
@@ -713,7 +707,7 @@
 
     function populateSurahSelect() {
       const sel = document.getElementById('surahSelect');
-      sel.innerHTML = SURAHS.map((s, i) => `<option value="${i}">${i + 1}. ${s.name}</option>`).join('');
+      sel.innerHTML = SURAHS.map((s, i) => `<option value="${i}">${s.number || i + 1}. ${s.name}</option>`).join('');
     }
 
     function openQuranReader(idx) {
@@ -726,9 +720,13 @@
       const body = document.getElementById('readerBody');
       body.style.fontSize = `${fontSizeRem}rem`;
       body.innerHTML = `
-        <h2 style="text-align:center;color:var(--gold);margin-top:0;">${s.name}</h2>
-        <p>${s.ayahs.map((a, i) => `${a} <span style="color:var(--gold);">(${i + 1})</span>`).join(' ')}</p>
-        ${s.tafseer ? `<div class="tafseer-box"><strong>تەفسیر:</strong> ${s.tafseer}</div>` : ''}
+        <div style="text-align:center;">
+          <div class="tile-icon" style="margin:0 auto 10px;">${iconSvg(s.icon || 'ico-quran', 26)}</div>
+          <h2 style="color:var(--gold);margin:0 0 8px;">${s.name}</h2>
+          <span class="meta-pill">${s.revelationType || ''} • ${s.ayahCount || ''} ئایەت</span>
+        </div>
+        <p>${s.summary || ''}</p>
+        ${s.tafseer ? `<div class="tafseer-box"><strong>پوختەی تەفسیر:</strong> ${s.tafseer}</div>` : ''}
       `;
       document.getElementById('readerModal').classList.add('open');
     }
@@ -738,7 +736,7 @@
     }
 
     function changeFontSize(delta) {
-      fontSizeRem = Math.max(1.0, Math.min(2.6, Number((fontSizeRem + delta).toFixed(2))));
+      fontSizeRem = Math.max(1.0, Math.min(2.4, Number((fontSizeRem + delta).toFixed(2))));
       document.getElementById('readerBody').style.fontSize = `${fontSizeRem}rem`;
     }
 
@@ -781,6 +779,8 @@
       reader.readAsText(file);
     }
 
+    applyBrand();
+    renderGrid();
     populateSurahSelect();
     updateResumeCard();
   </script>
