@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0A141A" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="سونبول — پلاتفۆرمی 3Dی قورئانی پیرۆز" />
-  <meta property="og:description" content="قورئانی پیرۆز بە تەفسیری کوردی، ٢٢ چیرۆک، ٢٤٠ فەرموودە، قیبلەنما و کاتی بانگ بە دۆخی بێ دەنگ و ئۆفلاین." />
+  <meta property="og:description" content="قورئانی پیرۆز بە تەفسیری کوردی، کتێبخانە، ٢٢ چیرۆک، ٢٤٠ فەرموودە، قیبلەنما و کاتی بانگ بە دۆخی بێ دەنگ و ئۆفلاین." />
   <title>سونبول — پلاتفۆرمی 3Dی قورئانی پیرۆز</title>
   <link id="pwaManifest" rel="manifest" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Scheherazade+New:wght@500;600;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
@@ -45,7 +45,6 @@
       overflow: hidden;
     }
 
-    /* Ambient 3D Grid + Light Motion */
     .ambient-grid {
       position: fixed; inset: -25%;
       background-image:
@@ -232,7 +231,6 @@
     .story-icon-tile:hover { transform: translateY(-4px); border-color: var(--cyan); }
     .story-badge { width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 12px; background: rgba(232,192,104,0.2); color: var(--gold); display: grid; place-items: center; font-weight: 800; }
 
-    /* Fullscreen Detail Reader for Prophets & Stories */
     .reader-overlay {
       display: none; position: fixed; inset: 0; z-index: 92;
       background: var(--bg); flex-direction: column; height: 100dvh;
@@ -266,85 +264,43 @@
     .compass-dial { width: 190px; height: 190px; margin: 14px auto; border-radius: 50%; border: 3px solid var(--gold); position: relative; background: radial-gradient(circle, #142B38, #071218); }
     .compass-needle { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 70px solid var(--cyan); }
 
-    /* ===== FULLSCREEN QURAN READER (MOBILE 100%) ===== */
     .quran-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: var(--bg);
-      flex-direction: column;
-      height: 100dvh;
+      display: none; position: fixed; inset: 0; z-index: 80;
+      background: var(--bg); flex-direction: column; height: 100dvh;
     }
     .quran-screen.open { display: flex; }
 
     .quran-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: rgba(10, 22, 30, 0.98);
-      border-bottom: 1.5px solid rgba(232, 192, 104, 0.45);
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: rgba(10, 22, 30, 0.98);
+      border-bottom: 1.5px solid rgba(232, 192, 104, 0.45); flex-shrink: 0;
     }
     .quran-topbar-title {
-      font-family: 'Noto Naskh Arabic', serif;
-      color: var(--gold);
-      font-size: 18px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-family: 'Noto Naskh Arabic', serif; color: var(--gold);
+      font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     .quran-menu-drawer {
-      display: none;
-      position: fixed;
-      top: 56px;
-      right: 10px;
-      left: 10px;
-      max-width: 420px;
-      z-index: 95;
-      background: #0D1E28;
-      border: 1.5px solid rgba(232, 192, 104, 0.55);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.85);
-      flex-direction: column;
-      gap: 10px;
-      max-height: 75vh;
-      overflow-y: auto;
+      display: none; position: fixed; top: 56px; right: 10px; left: 10px; max-width: 420px;
+      z-index: 95; background: #0D1E28; border: 1.5px solid rgba(232, 192, 104, 0.55);
+      border-radius: 18px; padding: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+      flex-direction: column; gap: 10px; max-height: 75vh; overflow-y: auto;
     }
     .quran-menu-drawer.open { display: flex; }
 
-    .quran-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 12px 92px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .quran-scroll { flex: 1; overflow-y: auto; padding: 12px 12px 92px; display: flex; flex-direction: column; gap: 12px; }
 
     .mushaf-leaf {
-      background: linear-gradient(180deg, #FFFDF7, var(--paper));
-      color: var(--ink);
-      border: 2px solid var(--paper-border);
-      border-radius: 18px;
-      padding: 18px 16px;
-      font-family: var(--quran-font);
-      font-size: calc(26px * var(--quran-font-scale));
-      line-height: 2.35;
-      text-align: justify;
-      text-align-last: center;
+      background: linear-gradient(180deg, #FFFDF7, var(--paper)); color: var(--ink);
+      border: 2px solid var(--paper-border); border-radius: 18px; padding: 18px 16px;
+      font-family: var(--quran-font); font-size: calc(26px * var(--quran-font-scale));
+      line-height: 2.35; text-align: justify; text-align-last: center;
       box-shadow: 0 12px 30px rgba(0,0,0,0.4);
     }
     .surah-banner {
       margin: 0 auto 12px; padding: 10px 14px; border-radius: 12px;
       background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(16, 44, 58, 0.1));
-      border: 1px solid rgba(168, 125, 22, 0.55);
-      font-family: var(--ui-font); text-align: center;
+      border: 1px solid rgba(168, 125, 22, 0.55); font-family: var(--ui-font); text-align: center;
     }
     .surah-banner-title { font-family: 'Noto Naskh Arabic', serif; font-size: 22px; font-weight: 700; color: #5C4008; }
     .surah-banner-meta { font-size: 12px; color: #7C5C12; font-weight: 700; }
@@ -358,33 +314,21 @@
     .marker { color: #A87D16; font-size: 17px; }
 
     .tafsir-card {
-      background: rgba(14, 30, 40, 0.96);
-      border: 1px solid rgba(232, 192, 104, 0.4);
-      border-radius: 14px;
-      padding: 12px 14px;
-      color: #E6EEF2;
-      font-size: 14px;
-      line-height: 1.9;
+      background: rgba(14, 30, 40, 0.96); border: 1px solid rgba(232, 192, 104, 0.4);
+      border-radius: 14px; padding: 12px 14px; color: #E6EEF2; font-size: 14px; line-height: 1.9;
     }
     .tafsir-card strong { color: var(--gold); display: block; margin-bottom: 4px; }
 
-    /* Bottom Quran Bar */
     .quran-bottombar {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      z-index: 85;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 85;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
       padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(9, 20, 28, 0.98);
-      border-top: 1.5px solid rgba(232, 192, 104, 0.45);
+      background: rgba(9, 20, 28, 0.98); border-top: 1.5px solid rgba(232, 192, 104, 0.45);
       -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     }
     .qb-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; padding: 6px 4px; border-radius: 12px;
-      background: transparent; border: 1px solid transparent;
+      gap: 3px; padding: 6px 4px; border-radius: 12px; background: transparent; border: 1px solid transparent;
       color: #DDE6EC; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .qb-btn svg { width: 21px; height: 21px; stroke: var(--gold); fill: none; stroke-width: 1.9; }
@@ -407,14 +351,13 @@
   <div class="light-orb"></div>
   <div class="light-orb two"></div>
 
-  <!-- Cover -->
   <div class="cover-overlay" id="coverOverlay">
     <div class="cover-card">
       <div class="cover-emblem">
         <img src="logo.jpg" alt="لۆگۆی سونبول" onerror="this.style.display='none'; this.parentElement.textContent='۞';" />
       </div>
       <div class="cover-title">سونبول</div>
-      <div class="cover-sub">قورئانی پیرۆز • ٢٢ چیرۆکی درێژ • ٢٤٠ فەرموودە • زانستی ئیسلامی 3D</div>
+      <div class="cover-sub">قورئانی پیرۆز • کتێبخانە • ٢٢ چیرۆک • ٢٤٠ فەرموودە • 3D</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn-gold" style="padding:12px 26px;font-size:15px;" onclick="enterApp();">کردنەوەی پلاتفۆرم</button>
         <button id="resumeBtn" style="padding:12px 18px;font-size:14px;display:none;" onclick="resumeLastPlace();">بەردەوامبوون</button>
@@ -422,7 +365,6 @@
     </div>
   </div>
 
-  <!-- Main Shell (No Menu Button Here) -->
   <div class="shell" id="mainShell">
     <header>
       <div class="brand-wrap" onclick="goHomeHub()">
@@ -477,7 +419,6 @@
     </footer>
   </div>
 
-  <!-- Fullscreen Detail Reader (For Prophets & Stories) -->
   <div class="reader-overlay" id="detailReader">
     <div class="reader-topbar">
       <button class="btn-gold" onclick="closeDetailReader()">→ گەڕانەوە</button>
@@ -496,7 +437,6 @@
     </div>
   </div>
 
-  <!-- Fullscreen Quran Screen (With Top Menu Only Inside Quran + Bottom Bar) -->
   <div class="quran-screen" id="quranScreen">
     <div class="quran-topbar">
       <button class="btn-gold" onclick="closeQuranScreen()">→ گەڕانەوە</button>
@@ -504,7 +444,6 @@
       <button id="quranMenuBtn" onclick="toggleQuranMenu()" aria-label="Menu" style="font-size:18px;padding:6px 12px;">☰</button>
     </div>
 
-    <!-- Quran-only Menu Drawer -->
     <div class="quran-menu-drawer" id="quranMenuDrawer">
       <div style="font-weight:800;color:var(--gold);margin-bottom:2px;">ڕێکخستنەکانی قورئان</div>
       <label style="font-size:12px;color:#A9B8CC;">هەڵبژاردنی سوورەت:</label>
@@ -547,7 +486,6 @@
       </div>
     </div>
 
-    <!-- Bottom Bar Icons -->
     <div class="quran-bottombar">
       <button class="qb-btn" id="qbPlayBtn" onclick="togglePlay()">
         <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
@@ -590,6 +528,7 @@
 
     const SVG_ICONS = {
       quran: '<path d="M4 6c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><line x1="12" y1="7" x2="12" y2="20"/>',
+      library: '<path d="M5 4h6v16H5zM13 4h6v16h-6z"/><path d="M8 8h0M16 8h0"/>',
       tajweed: '<path d="M5 19V5l7 4 7-4v14"/><path d="M8 14h8"/>',
       hajj: '<rect x="5" y="6" width="14" height="14" rx="2"/><path d="M5 11h14M12 3v3"/>',
       seerah: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
@@ -610,6 +549,7 @@
 
     const SECTIONS = [
       { id: 'quran', sorani: 'قورئانی پیرۆز', badini: 'قورئانا پیرۆز' },
+      { id: 'library', sorani: 'کتێبخانە (٣)', badini: 'پەرتووکخانە (٣)' },
       { id: 'tajweed', sorani: 'تەجوید', badini: 'تەجوید' },
       { id: 'hajj', sorani: 'حەج و عومرە', badini: 'حەج و عومرە' },
       { id: 'seerah', sorani: 'ژیاننامەی پێغەمبەر ﷺ', badini: 'ژیانناما پێغەمبەری ﷺ' },
@@ -629,43 +569,9 @@
     ];
 
     const FALLBACK_DATA = {
-      tajweed: [{ meta: 'قەلقەلە', title: 'قَ، طَ، بَ، جَ، دَ', body: 'لە کاتی سکوندا دەنگێکی بچووک دروست دەبێت.' }],
-      iman: [{ meta: 'پایەی ١', title: 'باوەڕ بە خوا', body: 'یەکتاپەرستی لە پەرستن، ناو و سیفات.' }],
-      adhkar: [{ meta: 'بەیانی و ئێوارە', title: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', body: 'ویردی بەیانیان و ئێواران.' }],
-      duas: [{ meta: 'قورئانی', title: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً', body: 'داوای چاکەی دونیا و قیامەت.' }],
-      hajj: [{ meta: 'حەج و عومرە', title: 'ئیحرام و تەلبییە', body: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ.' }],
-      names: [{ meta: '١', title: 'الرَّحْمَنُ', body: 'میهرەبانی گشتی.' }],
-      salah: [{ meta: 'نوێژ', title: 'مەرج و دەستنوێژ', body: 'پاکبوونەوە و ڕووکردنە قیبلە.' }],
-      stories: [
-        {
-          num: 1,
-          meta: 'چیرۆکی ١',
-          title: 'چیرۆکی پێغەمبەر موسا و فیرعەون و حەزرەتی خضر',
-          subtitle: 'لە نیلەوە تا نوقمبوونی فیرعەون و وانەکانی خضر',
-          paragraphs: [
-            'لە کاتێکدا فیرعەون لە میسر ستەمی دەکرد و منداڵانی کوڕی بەنی ئیسرائیلی دەکوشت، خوای گەورە موسای لە سندوقێکدا بە ئاوی نیلدا پاراست و لە کۆشکی فیرعەوندا پەروەردەی کرد.',
-            'دوای پێغەمبەرایەتی لە کێوی توور و ڕووبەڕووبوونەوە لەگەڵ فیرعەون، دەریای سوور شەق بوو و باوەڕداران پەڕینەوە، بەڵام فیرعەون و سوپاکەی لەناوچوون.',
-            'دواتر موسا لەگەڵ حەزرەتی خضر گەشتێکی پڕحیکمەتی ئەنجام دا (کەشتییەکە، منداڵەکە و دیوارەکە) کە فێری دەکات نهێنی و حیکمەتی خوا زۆر لە ڕواڵەت قووڵترە.'
-          ]
-        },
-        { num: 2, meta: 'چیرۆکی ٢', title: 'هاوەڵانی ئەشکەوت', subtitle: 'ئیمان و پاراستنی خوا', body: 'چیرۆکی گەنجە باوەڕدارەکان کە ٣٠٩ ساڵ لە ئەشکەوتدا مانەوە.' }
-      ],
-      prophets: [
-        {
-          num: 1,
-          meta: 'پێغەمبەر ١',
-          title: 'حەزرەتی موسا (عەلیه السلام)',
-          subtitle: 'کەلیمەڵڵا • لەدایکبوون تا لەناوبردنی فیرعەون و خضر',
-          paragraphs: [
-            'لە میسر لەدایکبوو و بە ئیلهامی خوا خرایە ناو ئاوی نیلەوە تا گەیشتە کۆشکی فیرعەون و بە سەلامەتی گەورە بوو.',
-            'پاش هاتنەخوارەوەی پەیام لە کێوی توور، بە موعجیزەی گۆچان و دەستی نوورانی ڕووبەڕووی فیرعەون و جادووگەرەکان بووەوە، و لە کۆتاییدا بەنی ئیسرائیل پەڕینەوە و فیرعەون نوقم بوو.',
-            'لە گەشتەکەیدا لەگەڵ حەزرەتی خضر سێ وانەی مەزنی لە حیکمەتی پەروەردگار فێر بوو.'
-          ]
-        },
-        { num: 2, meta: 'پێغەمبەر ٢', title: 'ئادەم (عەلیه السلام)', subtitle: 'باوکی مرۆڤایەتی', body: 'یەکەم پێغەمبەر.' }
-      ],
-      companions: [{ num: 1, meta: 'هاوەڵ ١', title: 'ئەبووبەکری سدیق', subtitle: 'یەکەم خەلیفە', body: 'نزیکترین هاوەڵی پێغەمبەر ﷺ.' }],
-      seerah: [{ meta: 'ژیاننامە', title: 'لەدایکبوون و کۆچ', body: 'ژیاننامەی پێغەمبەر محەمەد ﷺ.' }]
+      library: [],
+      tajweed: [], hajj: [], seerah: [], tasbih: [], adhkar: [], duas: [],
+      iman: [], names: [], salah: [], companions: [], stories: [], prophets: []
     };
 
     const CORE_HADITHS = [
@@ -682,8 +588,6 @@
 
     const STORAGE_KEY = 'sonbol_state_v3';
     const OFFLINE_QURAN_KEY = 'sonbol_offline_quran_v1';
-    const DB_NAME = 'sonbol_db_v1';
-    const DB_STORE = 'app_kv';
 
     let state = {
       dialect: 'sorani', reciter: 'ar.alafasy', surah: 1,
@@ -696,64 +600,13 @@
 
     const audio = document.getElementById('audio');
 
-    function openSonbolDB() {
-      return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function idbSet(key, value) {
-      try {
-        const db = await openSonbolDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, 'readwrite');
-          tx.objectStore(DB_STORE).put(value, key);
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (_) {}
-    }
-
-    async function idbGet(key) {
-      try {
-        const db = await openSonbolDB();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, 'readonly');
-          const req = tx.objectStore(DB_STORE).get(key);
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      } catch (_) {
-        return undefined;
-      }
-    }
-
-    async function idbClear() {
-      try {
-        const db = await openSonbolDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, 'readwrite');
-          tx.objectStore(DB_STORE).clear();
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (_) {}
-    }
-
     function getData() {
       const sources = [window.SONBOL_DATA, window.SONBOL_DATA_2, window.SONBOL_DATA_3, window.SONBOL_DATA_4, window.SIMBOL_DATA].filter(Boolean);
       const merged = { ...FALLBACK_DATA };
       for (const src of sources) {
         for (const k of Object.keys(src)) {
           if (Array.isArray(src[k]) && src[k].length) {
-            merged[k] = k === 'prophets' || k === 'stories'
+            merged[k] = (k === 'prophets' || k === 'stories' || k === 'library')
               ? [...src[k], ...(merged[k] || []).filter(fb => !src[k].some(x => x.title === fb.title))]
               : src[k];
           }
@@ -781,52 +634,30 @@
       } catch (_) {}
     }
 
-    function applyStateToUI() {
-      document.getElementById('dialectSelect').value = state.dialect || 'sorani';
-      document.getElementById('reciterSelect').value = state.reciter || 'ar.alafasy';
-      document.documentElement.style.setProperty('--quran-font-scale', String(state.quranFontScale || 1));
-      state.tasbih = Number(state.tasbih || 0);
-      currentSurah = Number(state.surah || 1);
-      document.body.classList.toggle('oled', Boolean(state.oled));
-      document.getElementById('clickSoundBtn').classList.toggle('active', Boolean(state.clickSound));
-      document.getElementById('tafsirCard').style.display = state.showTranslation ? 'block' : 'none';
-      document.getElementById('qbTransBtn').classList.toggle('active', Boolean(state.showTranslation));
-      updateReciterLabel();
-      updateCompleteSurahBtn();
-    }
-
     function savePrefs() {
       state.dialect = document.getElementById('dialectSelect').value;
       state.reciter = document.getElementById('reciterSelect').value;
       state.surah = currentSurah;
       state.oled = document.body.classList.contains('oled');
-      const serialized = JSON.stringify(state);
-      localStorage.setItem(STORAGE_KEY, serialized);
-      idbSet(STORAGE_KEY, state);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateCompleteSurahBtn();
     }
 
     function loadPrefs() {
       try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (s) state = { ...state, ...s }; } catch (_) {}
-      applyStateToUI();
+      document.getElementById('dialectSelect').value = state.dialect || 'sorani';
+      document.getElementById('reciterSelect').value = state.reciter || 'ar.alafasy';
+      document.documentElement.style.setProperty('--quran-font-scale', String(state.quranFontScale || 1));
+      state.tasbih = Number(state.tasbih || 0);
+      currentSurah = Number(state.surah || 1);
+      if (state.oled) document.body.classList.add('oled');
       if (localStorage.getItem(STORAGE_KEY)) document.getElementById('resumeBtn').style.display = 'inline-block';
+      document.getElementById('tafsirCard').style.display = state.showTranslation ? 'block' : 'none';
+      document.getElementById('qbTransBtn').classList.toggle('active', state.showTranslation);
+      updateReciterLabel();
+      updateCompleteSurahBtn();
       document.getElementById('juzSelect').innerHTML = '<option value="">جوزء (١–٣٠)</option>' +
         Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">جوزئی ${i + 1}</option>`).join('');
-    }
-
-    async function hydrateFromIndexedDB() {
-      const savedState = await idbGet(STORAGE_KEY);
-      if (savedState && typeof savedState === 'object') {
-        state = { ...state, ...savedState };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        applyStateToUI();
-        renderGrid();
-        document.getElementById('resumeBtn').style.display = 'inline-block';
-      }
-      const savedOfflineQuran = await idbGet(OFFLINE_QURAN_KEY);
-      if (savedOfflineQuran && typeof savedOfflineQuran === 'object' && !localStorage.getItem(OFFLINE_QURAN_KEY)) {
-        try { localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(savedOfflineQuran)); } catch (_) {}
-      }
     }
 
     function enterApp() { playIconSound(); document.getElementById('coverOverlay').classList.add('hidden'); }
@@ -843,7 +674,6 @@
 
     async function clearAllAppData() {
       localStorage.clear();
-      await idbClear();
       if ('caches' in window) {
         try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (_) {}
       }
@@ -852,9 +682,7 @@
     }
 
     function exportBackup() {
-      const offlineQuran = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
-      const payload = { state, offlineQuran };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'sonbol-backup.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -864,18 +692,8 @@
       const f = ev.target.files?.[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          const nextState = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
-          state = { ...state, ...nextState };
-          if (parsed && parsed.offlineQuran && typeof parsed.offlineQuran === 'object') {
-            localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(parsed.offlineQuran));
-            idbSet(OFFLINE_QURAN_KEY, parsed.offlineQuran);
-          }
-          savePrefs();
-          renderGrid();
-          showToast('باکئەپ گەڕێنرایەوە ✓');
-        } catch (_) { showToast('فایلی JSON هەڵەیە'); }
+        try { state = { ...state, ...JSON.parse(r.result) }; savePrefs(); renderGrid(); showToast('باکئەپ گەڕێنرایەوە ✓'); }
+        catch (_) { showToast('فایلی JSON هەڵەیە'); }
       };
       r.readAsText(f);
       ev.target.value = '';
@@ -971,7 +789,7 @@
       if (id === 'bookmarks') {
         const list = state.bookmarks || [];
         body.innerHTML = list.length
-          ? `<div class="cards">${list.map((b, i) => `<div class="card clickable" onclick="openDetailReader('${b.type}', ${b.index})"><span class="meta">${b.meta || ''}</span><h3>${b.title}</h3><p>${b.subtitle || ''}</p></div>`).join('')}</div>`
+          ? `<div class="cards">${list.map((b) => `<div class="card clickable" onclick="openDetailReader('${b.type}', ${b.index})"><span class="meta">${b.meta || ''}</span><h3>${b.title}</h3><p>${b.subtitle || ''}</p></div>`).join('')}</div>`
           : `<div class="card">هیچ دڵخوازێک تۆمار نەکراوە.</div>`;
         return;
       }
@@ -980,7 +798,7 @@
         !q || (it.title || '').toLowerCase().includes(q) || (it.body || '').toLowerCase().includes(q) || (it.paragraphs || []).join(' ').toLowerCase().includes(q)
       );
 
-      if (id === 'prophets' || id === 'stories') {
+      if (id === 'prophets' || id === 'stories' || id === 'library') {
         body.innerHTML = list.length
           ? `<div class="story-grid">${list.map((it, i) => `
               <div class="story-icon-tile" onclick="openDetailReader('${id}', ${i})">
@@ -998,7 +816,6 @@
         : `<div class="card">هیچ داتایەک نییە.</div>`;
     }
 
-    /* ===== FULL-PAGE READER FOR PROPHETS & STORIES ===== */
     function openDetailReader(type, index) {
       const list = getData()[type] || [];
       if (!list.length) return;
@@ -1072,7 +889,6 @@
       btn.textContent = saved ? 'لە دڵخوازە ✓' : 'دڵخواز';
     }
 
-    /* ===== QURAN FULLSCREEN CONTROLS ===== */
     function openQuranScreen() {
       document.body.classList.add('quran-fullscreen');
       document.getElementById('quranScreen').classList.add('open');
@@ -1179,11 +995,7 @@
       document.getElementById('surahSelect').value = String(currentSurah);
       const reciter = document.getElementById('reciterSelect').value || 'ar.alafasy';
       const cacheKey = `${currentSurah}_${reciter}`;
-      let offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
-      if (!offlineMap[cacheKey]) {
-        const idbMap = await idbGet(OFFLINE_QURAN_KEY);
-        if (idbMap && typeof idbMap === 'object') offlineMap = { ...idbMap, ...offlineMap };
-      }
+      const offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${currentSurah}/editions/quran-uthmani,ku.asan,${reciter}`);
         const json = await res.json();
@@ -1196,7 +1008,6 @@
         }));
         offlineMap[cacheKey] = { meta: currentSurahMeta, ayahs: currentAyahs };
         localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(offlineMap));
-        idbSet(OFFLINE_QURAN_KEY, offlineMap);
       } catch (_) {
         const c = offlineMap[cacheKey];
         if (!c) { showToast('ئینتەرنێت نییە بۆ بارکردنی ئەم سوورەتە'); return; }
@@ -1255,58 +1066,7 @@
       } catch (_) { document.getElementById('prayerCards').innerHTML = '<div class="card">ئینتەرنێت نییە</div>'; }
     }
 
-    function setupPwaManifest() {
-      const link = document.getElementById('pwaManifest');
-      if (!link) return;
-      const manifest = {
-        name: 'سونبول — پلاتفۆرمی 3Dی قورئانی پیرۆز',
-        short_name: 'سونبول',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#060E14',
-        theme_color: '#0A141A',
-        icons: [{ src: 'logo.jpg', sizes: '512x512', type: 'image/jpeg' }]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      link.href = URL.createObjectURL(blob);
-    }
-
-    function registerServiceWorker() {
-      if (!('serviceWorker' in navigator)) return;
-      const swCode = `
-        const CACHE = 'sonbol-sw-v1';
-        self.addEventListener('install', (e) => {
-          e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./']).catch(() => {})));
-          self.skipWaiting();
-        });
-        self.addEventListener('activate', (e) => {
-          e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
-          self.clients.claim();
-        });
-        self.addEventListener('fetch', (e) => {
-          if (e.request.method !== 'GET') return;
-          e.respondWith(
-            caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
-              if (res && res.status === 200 && res.type === 'basic') {
-                const clone = res.clone();
-                caches.open(CACHE).then((c) => c.put(e.request, clone));
-              }
-              return res;
-            }).catch(() => cached))
-          );
-        });
-      `;
-      const blob = new Blob([swCode], { type: 'application/javascript' });
-      const url = URL.createObjectURL(blob);
-      navigator.serviceWorker.register(url).catch(() => {});
-    }
-
-    setupPwaManifest();
-    registerServiceWorker();
-    loadPrefs();
-    renderGrid();
-    hydrateFromIndexedDB();
-    loadSurahs();
+    loadPrefs(); renderGrid(); loadSurahs();
   </script>
 </body>
 </html>
