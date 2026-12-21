@@ -682,6 +682,8 @@
 
     const STORAGE_KEY = 'sonbol_state_v3';
     const OFFLINE_QURAN_KEY = 'sonbol_offline_quran_v1';
+    const DB_NAME = 'sonbol_db_v1';
+    const DB_STORE = 'app_kv';
 
     let state = {
       dialect: 'sorani', reciter: 'ar.alafasy', surah: 1,
@@ -693,6 +695,57 @@
     let detailType = 'prophets', detailIndex = 0, detailFontSize = 17;
 
     const audio = document.getElementById('audio');
+
+    function openSonbolDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbSet(key, value) {
+      try {
+        const db = await openSonbolDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(value, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openSonbolDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {
+        return undefined;
+      }
+    }
+
+    async function idbClear() {
+      try {
+        const db = await openSonbolDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).clear();
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+    }
 
     function getData() {
       const sources = [window.SONBOL_DATA, window.SONBOL_DATA_2, window.SONBOL_DATA_3, window.SONBOL_DATA_4, window.SIMBOL_DATA].filter(Boolean);
@@ -728,30 +781,52 @@
       } catch (_) {}
     }
 
-    function savePrefs() {
-      state.dialect = document.getElementById('dialectSelect').value;
-      state.reciter = document.getElementById('reciterSelect').value;
-      state.surah = currentSurah;
-      state.oled = document.body.classList.contains('oled');
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateCompleteSurahBtn();
-    }
-
-    function loadPrefs() {
-      try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (s) state = { ...state, ...s }; } catch (_) {}
+    function applyStateToUI() {
       document.getElementById('dialectSelect').value = state.dialect || 'sorani';
       document.getElementById('reciterSelect').value = state.reciter || 'ar.alafasy';
       document.documentElement.style.setProperty('--quran-font-scale', String(state.quranFontScale || 1));
       state.tasbih = Number(state.tasbih || 0);
       currentSurah = Number(state.surah || 1);
-      if (state.oled) document.body.classList.add('oled');
-      if (localStorage.getItem(STORAGE_KEY)) document.getElementById('resumeBtn').style.display = 'inline-block';
+      document.body.classList.toggle('oled', Boolean(state.oled));
+      document.getElementById('clickSoundBtn').classList.toggle('active', Boolean(state.clickSound));
       document.getElementById('tafsirCard').style.display = state.showTranslation ? 'block' : 'none';
-      document.getElementById('qbTransBtn').classList.toggle('active', state.showTranslation);
+      document.getElementById('qbTransBtn').classList.toggle('active', Boolean(state.showTranslation));
       updateReciterLabel();
       updateCompleteSurahBtn();
+    }
+
+    function savePrefs() {
+      state.dialect = document.getElementById('dialectSelect').value;
+      state.reciter = document.getElementById('reciterSelect').value;
+      state.surah = currentSurah;
+      state.oled = document.body.classList.contains('oled');
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      idbSet(STORAGE_KEY, state);
+      updateCompleteSurahBtn();
+    }
+
+    function loadPrefs() {
+      try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (s) state = { ...state, ...s }; } catch (_) {}
+      applyStateToUI();
+      if (localStorage.getItem(STORAGE_KEY)) document.getElementById('resumeBtn').style.display = 'inline-block';
       document.getElementById('juzSelect').innerHTML = '<option value="">جوزء (١–٣٠)</option>' +
         Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">جوزئی ${i + 1}</option>`).join('');
+    }
+
+    async function hydrateFromIndexedDB() {
+      const savedState = await idbGet(STORAGE_KEY);
+      if (savedState && typeof savedState === 'object') {
+        state = { ...state, ...savedState };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyStateToUI();
+        renderGrid();
+        document.getElementById('resumeBtn').style.display = 'inline-block';
+      }
+      const savedOfflineQuran = await idbGet(OFFLINE_QURAN_KEY);
+      if (savedOfflineQuran && typeof savedOfflineQuran === 'object' && !localStorage.getItem(OFFLINE_QURAN_KEY)) {
+        try { localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(savedOfflineQuran)); } catch (_) {}
+      }
     }
 
     function enterApp() { playIconSound(); document.getElementById('coverOverlay').classList.add('hidden'); }
@@ -768,6 +843,7 @@
 
     async function clearAllAppData() {
       localStorage.clear();
+      await idbClear();
       if ('caches' in window) {
         try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (_) {}
       }
@@ -776,7 +852,9 @@
     }
 
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const offlineQuran = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
+      const payload = { state, offlineQuran };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'sonbol-backup.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -786,8 +864,18 @@
       const f = ev.target.files?.[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        try { state = { ...state, ...JSON.parse(r.result) }; savePrefs(); renderGrid(); showToast('باکئەپ گەڕێنرایەوە ✓'); }
-        catch (_) { showToast('فایلی JSON هەڵەیە'); }
+        try {
+          const parsed = JSON.parse(r.result);
+          const nextState = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+          state = { ...state, ...nextState };
+          if (parsed && parsed.offlineQuran && typeof parsed.offlineQuran === 'object') {
+            localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(parsed.offlineQuran));
+            idbSet(OFFLINE_QURAN_KEY, parsed.offlineQuran);
+          }
+          savePrefs();
+          renderGrid();
+          showToast('باکئەپ گەڕێنرایەوە ✓');
+        } catch (_) { showToast('فایلی JSON هەڵەیە'); }
       };
       r.readAsText(f);
       ev.target.value = '';
@@ -1091,7 +1179,11 @@
       document.getElementById('surahSelect').value = String(currentSurah);
       const reciter = document.getElementById('reciterSelect').value || 'ar.alafasy';
       const cacheKey = `${currentSurah}_${reciter}`;
-      const offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
+      let offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
+      if (!offlineMap[cacheKey]) {
+        const idbMap = await idbGet(OFFLINE_QURAN_KEY);
+        if (idbMap && typeof idbMap === 'object') offlineMap = { ...idbMap, ...offlineMap };
+      }
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${currentSurah}/editions/quran-uthmani,ku.asan,${reciter}`);
         const json = await res.json();
@@ -1104,6 +1196,7 @@
         }));
         offlineMap[cacheKey] = { meta: currentSurahMeta, ayahs: currentAyahs };
         localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(offlineMap));
+        idbSet(OFFLINE_QURAN_KEY, offlineMap);
       } catch (_) {
         const c = offlineMap[cacheKey];
         if (!c) { showToast('ئینتەرنێت نییە بۆ بارکردنی ئەم سوورەتە'); return; }
@@ -1162,7 +1255,58 @@
       } catch (_) { document.getElementById('prayerCards').innerHTML = '<div class="card">ئینتەرنێت نییە</div>'; }
     }
 
-    loadPrefs(); renderGrid(); loadSurahs();
+    function setupPwaManifest() {
+      const link = document.getElementById('pwaManifest');
+      if (!link) return;
+      const manifest = {
+        name: 'سونبول — پلاتفۆرمی 3Dی قورئانی پیرۆز',
+        short_name: 'سونبول',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#060E14',
+        theme_color: '#0A141A',
+        icons: [{ src: 'logo.jpg', sizes: '512x512', type: 'image/jpeg' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      link.href = URL.createObjectURL(blob);
+    }
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const swCode = `
+        const CACHE = 'sonbol-sw-v1';
+        self.addEventListener('install', (e) => {
+          e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./']).catch(() => {})));
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
+          self.clients.claim();
+        });
+        self.addEventListener('fetch', (e) => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(
+            caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+              if (res && res.status === 200 && res.type === 'basic') {
+                const clone = res.clone();
+                caches.open(CACHE).then((c) => c.put(e.request, clone));
+              }
+              return res;
+            }).catch(() => cached))
+          );
+        });
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(url).catch(() => {});
+    }
+
+    setupPwaManifest();
+    registerServiceWorker();
+    loadPrefs();
+    renderGrid();
+    hydrateFromIndexedDB();
+    loadSurahs();
   </script>
 </body>
 </html>
