@@ -2,7 +2,7 @@
 <html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0A141A" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="سونبول — پلاتفۆرمی 3Dی قورئانی پیرۆز" />
@@ -113,13 +113,14 @@
     .cover-title {
       font-family: 'Noto Naskh Arabic', serif; font-size: 54px; font-weight: 700;
       background: linear-gradient(135deg, #FFF3CC, var(--gold), #C2912B);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
     }
     .cover-sub { color: rgba(245,247,248,0.78); font-size: 15px; margin-bottom: 24px; }
 
     .shell {
       position: relative; z-index: 1; max-width: 1180px; margin: 0 auto;
-      background: var(--surface); backdrop-filter: blur(18px);
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
       border: 1px solid rgba(232, 192, 104, 0.36); border-radius: 24px; overflow: hidden;
       box-shadow: 0 34px 90px rgba(0,0,0,0.75);
     }
@@ -140,7 +141,7 @@
     .brand {
       font-family: 'Noto Naskh Arabic', serif; font-size: 26px; font-weight: 700;
       background: linear-gradient(135deg, #FFF1C2, var(--gold), #C4932E);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -378,7 +379,7 @@
       padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
       background: rgba(9, 20, 28, 0.98);
       border-top: 1.5px solid rgba(232, 192, 104, 0.45);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     }
     .qb-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -394,6 +395,11 @@
     .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
     .socials a { text-decoration: none; color: #F5F7F8; background: #132834; border: 1px solid rgba(232, 192, 104, 0.35); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
     .credit { color: var(--gold); font-weight: 800; font-size: 13px; }
+
+    @media (max-width: 600px) {
+      .icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls input { min-width: 110px; flex: 1; }
+    }
   </style>
 </head>
 <body>
@@ -520,7 +526,7 @@
         <button onclick="scaleQuran(0.1)">فۆنت +</button>
         <button onclick="toggleTranslationPanel()">وەرگێڕان</button>
       </div>
-      <button class="btn-cyan" onclick="toggleSurahCompleted()">تەواوکردنی ئەم سوورەتە</button>
+      <button class="btn-cyan" id="completeSurahBtn" onclick="toggleSurahCompleted()">تەواوکردنی ئەم سوورەتە</button>
       <button onclick="clearAllAppData()">پاککردنەوەی گشتی</button>
       <button onclick="toggleQuranMenu(false)">داخستنی مینیو</button>
     </div>
@@ -728,6 +734,7 @@
       state.surah = currentSurah;
       state.oled = document.body.classList.contains('oled');
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateCompleteSurahBtn();
     }
 
     function loadPrefs() {
@@ -742,6 +749,7 @@
       document.getElementById('tafsirCard').style.display = state.showTranslation ? 'block' : 'none';
       document.getElementById('qbTransBtn').classList.toggle('active', state.showTranslation);
       updateReciterLabel();
+      updateCompleteSurahBtn();
       document.getElementById('juzSelect').innerHTML = '<option value="">جوزء (١–٣٠)</option>' +
         Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">جوزئی ${i + 1}</option>`).join('');
     }
@@ -769,17 +777,20 @@
 
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sonbol-backup.json'; a.click();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'sonbol-backup.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function importBackup(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        try { state = { ...state, ...JSON.parse(r.result) }; savePrefs(); showToast('باکئەپ گەڕێنرایەوە ✓'); }
+        try { state = { ...state, ...JSON.parse(r.result) }; savePrefs(); renderGrid(); showToast('باکئەپ گەڕێنرایەوە ✓'); }
         catch (_) { showToast('فایلی JSON هەڵەیە'); }
       };
       r.readAsText(f);
+      ev.target.value = '';
     }
 
     function apply3DTilt(el) {
@@ -823,10 +834,20 @@
       if (id === 'quran') { openQuranScreen(); return; }
       activeSection = id;
       const sec = SECTIONS.find(s => s.id === id);
+      const isBadini = document.getElementById('dialectSelect').value === 'badini';
       document.getElementById('hubSection').style.display = 'none';
       document.getElementById('pageSection').style.display = 'block';
-      document.getElementById('pageTitle').textContent = sec ? sec.sorani : id;
+      document.getElementById('pageTitle').textContent = sec ? (isBadini ? sec.badini : sec.sorani) : id;
       document.getElementById('searchInput').value = '';
+
+      const hadithCat = document.getElementById('hadithCatSelect');
+      if (id === 'hadith') {
+        hadithCat.style.display = 'inline-block';
+        hadithCat.innerHTML = '<option value="">هەموو سەرچاوەکان</option>' +
+          [...new Set(CORE_HADITHS.map(h => h.source))].map(src => `<option value="${src}">${src}</option>`).join('');
+      } else {
+        hadithCat.style.display = 'none';
+      }
       renderActiveView();
     }
 
@@ -851,7 +872,11 @@
         return;
       }
       if (id === 'hadith') {
-        const list = HADITHS_240.filter(h => !q || h.arabic.toLowerCase().includes(q) || h.kurdish.toLowerCase().includes(q));
+        const cat = document.getElementById('hadithCatSelect')?.value || '';
+        const list = HADITHS_240.filter(h =>
+          (!cat || h.source === cat) &&
+          (!q || h.arabic.toLowerCase().includes(q) || h.kurdish.toLowerCase().includes(q) || h.source.toLowerCase().includes(q))
+        );
         body.innerHTML = `<div class="cards">${list.slice(0, 60).map(h => `<div class="card"><span class="meta">#${h.id} • ${h.source}</span><h3>${h.arabic}</h3><p>${h.kurdish}</p></div>`).join('')}</div>`;
         return;
       }
@@ -997,6 +1022,13 @@
       document.getElementById('qbReciterLabel').textContent = r.name;
     }
 
+    function updateCompleteSurahBtn() {
+      const btn = document.getElementById('completeSurahBtn');
+      if (!btn) return;
+      const done = (state.completedSurahs || []).includes(currentSurah);
+      btn.textContent = done ? `سوورەتی ${currentSurah} تەواوکراوە ✓` : 'تەواوکردنی ئەم سوورەتە';
+    }
+
     function cycleReciter() {
       const idx = RECITERS.findIndex(x => x.id === state.reciter);
       const next = RECITERS[(idx + 1) % RECITERS.length];
@@ -1108,10 +1140,15 @@
 
     function toggleSurahCompleted() {
       state.completedSurahs = state.completedSurahs || [];
-      if (!state.completedSurahs.includes(currentSurah)) {
-        state.completedSurahs.push(currentSurah); savePrefs();
+      const idx = state.completedSurahs.indexOf(currentSurah);
+      if (idx === -1) {
+        state.completedSurahs.push(currentSurah);
         showToast(`سوورەتی ${currentSurah} تەواوکرا ✓`);
+      } else {
+        state.completedSurahs.splice(idx, 1);
+        showToast(`تەواوکردنی سوورەتی ${currentSurah} لابرا`);
       }
+      savePrefs();
     }
 
     async function loadPrayer() {
@@ -1129,4 +1166,3 @@
   </script>
 </body>
 </html>
-```[cite: 9]
