@@ -39,11 +39,13 @@
       overflow-x: hidden;
     }
 
-    body.quran-fullscreen {
+    body.quran-fullscreen,
+    body.reader-fullscreen {
       padding: 0;
       overflow: hidden;
     }
 
+    /* Ambient 3D Grid + Light Motion */
     .ambient-grid {
       position: fixed; inset: -25%;
       background-image:
@@ -59,8 +61,29 @@
       50% { transform: perspective(900px) rotateX(60deg) translateY(-4%); }
     }
 
+    .light-orb {
+      position: fixed; width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(232, 192, 104, 0.16), transparent 70%);
+      filter: blur(42px); pointer-events: none; z-index: 0;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    .light-orb.two {
+      right: -70px; bottom: -50px;
+      background: radial-gradient(circle, rgba(34, 184, 207, 0.16), transparent 70%);
+      animation-delay: -6s;
+    }
+    @keyframes orbFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(36px, -28px) scale(1.14); }
+    }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .cover-overlay {
-      position: fixed; inset: 0; z-index: 90;
+      position: fixed; inset: 0; z-index: 100;
       background: radial-gradient(circle at center, #112734 0%, #050C11 100%);
       display: grid; place-items: center; padding: 20px;
       transition: opacity 0.55s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
@@ -71,6 +94,7 @@
       background: linear-gradient(155deg, rgba(22, 46, 60, 0.96), rgba(7, 16, 22, 0.98));
       border: 2px solid rgba(232, 192, 104, 0.55); text-align: center;
       box-shadow: 0 32px 80px rgba(0,0,0,0.8);
+      animation: pageEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .cover-emblem {
       width: 124px; height: 124px; margin: 0 auto 20px; border-radius: 28px;
@@ -79,6 +103,11 @@
       display: grid; place-items: center; color: #071218; font-size: 40px;
       border: 2px solid rgba(232, 192, 104, 0.78);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      animation: emblemFloat 4.2s ease-in-out infinite;
+    }
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.2deg); }
     }
     .cover-emblem img, .brand-orb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cover-title {
@@ -119,13 +148,15 @@
       background: linear-gradient(180deg, #172E3B, #0E1D26); color: #F5F7F8;
       border: 1px solid rgba(232, 192, 104, 0.38); border-radius: 11px;
       padding: 7px 11px; font-family: inherit; font-size: 13px; cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease;
     }
+    button:active { transform: scale(0.95); }
     input { cursor: text; min-width: 150px; }
     button.active { border-color: var(--cyan); color: var(--cyan); }
     .btn-gold { background: linear-gradient(145deg, #F4D58D, #C7952D); color: #081218; font-weight: 800; border: none; }
     .btn-cyan { background: linear-gradient(145deg, #2AD0E8, #147E93); color: #061217; font-weight: 800; border: none; }
 
-    .hub { padding: 18px; }
+    .hub { padding: 18px; perspective: 1300px; }
     .hub-title { color: var(--gold); font-size: 18px; font-weight: 800; margin-bottom: 14px; }
 
     .icon-grid {
@@ -134,24 +165,45 @@
       gap: 12px;
     }
     .icon-tile {
+      --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%;
+      position: relative; overflow: hidden;
       background: linear-gradient(160deg, rgba(28, 56, 73, 0.96), rgba(9, 20, 28, 0.98));
       border: 1px solid rgba(232, 192, 104, 0.32); border-radius: 18px;
       padding: 18px 8px 14px; text-align: center; cursor: pointer;
-      box-shadow: 0 12px 24px rgba(0,0,0,0.45);
+      transform-style: preserve-3d;
+      transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,241,194,0.18);
+      animation: tileFloat 5.5s ease-in-out infinite;
+      animation-delay: var(--d, 0s);
     }
+    @keyframes tileFloat {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -3px; }
+    }
+    .icon-tile::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at var(--gx) var(--gy), rgba(232, 192, 104, 0.3), transparent 60%);
+      opacity: 0; transition: opacity 0.25s ease; pointer-events: none;
+    }
+    .icon-tile:hover::before, .icon-tile:active::before { opacity: 1; }
+    .icon-tile:hover { border-color: var(--cyan); box-shadow: 0 18px 32px rgba(0,0,0,0.6), 0 0 18px rgba(34,184,207,0.25); }
+
     .icon-orb {
       width: 50px; height: 50px; margin: 0 auto 10px; border-radius: 15px;
       display: grid; place-items: center;
       background: linear-gradient(145deg, rgba(232, 192, 104, 0.2), rgba(10, 24, 33, 0.9));
       border: 1px solid rgba(232, 192, 104, 0.42);
+      transform: translateZ(20px);
     }
     .icon-tile svg { width: 26px; height: 26px; stroke: var(--gold); fill: none; stroke-width: 1.9; }
-    .icon-tile span { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; }
+    .icon-tile span { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; transform: translateZ(12px); }
 
     .page-view {
       margin: 14px;
       background: linear-gradient(180deg, rgba(10, 22, 30, 0.96), rgba(7, 16, 22, 0.99));
       border: 1px solid rgba(34, 184, 207, 0.36); border-radius: 20px; padding: 16px;
+      animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .page-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
@@ -160,13 +212,54 @@
     .page-head h2 { color: var(--gold); font-size: 20px; font-family: 'Noto Naskh Arabic', serif; }
 
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-    .card { background: linear-gradient(160deg, rgba(22, 44, 57, 0.92), rgba(11, 23, 31, 0.96)); border: 1px solid rgba(232, 192, 104, 0.24); border-radius: 16px; padding: 14px; line-height: 1.85; }
+    .card {
+      background: linear-gradient(160deg, rgba(22, 44, 57, 0.92), rgba(11, 23, 31, 0.96));
+      border: 1px solid rgba(232, 192, 104, 0.24); border-radius: 16px; padding: 14px; line-height: 1.85;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { transform: translateY(-4px); border-color: var(--gold); }
     .card h3 { color: var(--gold); font-size: 15px; margin-bottom: 4px; }
     .meta { color: var(--cyan); font-size: 12px; margin-bottom: 4px; display: block; font-weight: 700; }
 
     .story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .story-icon-tile { background: linear-gradient(165deg, rgba(25, 52, 68, 0.95), rgba(9, 20, 28, 0.98)); border: 1px solid rgba(232, 192, 104, 0.3); border-radius: 16px; padding: 14px 10px; text-align: center; cursor: pointer; }
+    .story-icon-tile {
+      background: linear-gradient(165deg, rgba(25, 52, 68, 0.95), rgba(9, 20, 28, 0.98));
+      border: 1px solid rgba(232, 192, 104, 0.3); border-radius: 16px; padding: 14px 10px;
+      text-align: center; cursor: pointer; transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .story-icon-tile:hover { transform: translateY(-4px); border-color: var(--cyan); }
     .story-badge { width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 12px; background: rgba(232,192,104,0.2); color: var(--gold); display: grid; place-items: center; font-weight: 800; }
+
+    /* Fullscreen Detail Reader for Prophets & Stories */
+    .reader-overlay {
+      display: none; position: fixed; inset: 0; z-index: 92;
+      background: var(--bg); flex-direction: column; height: 100dvh;
+      animation: pageEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reader-overlay.open { display: flex; }
+    .reader-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 14px; background: rgba(10, 22, 30, 0.98);
+      border-bottom: 1.5px solid rgba(232, 192, 104, 0.45); flex-shrink: 0;
+    }
+    .reader-scroll {
+      flex: 1; overflow-y: auto; padding: 20px 16px 96px;
+      max-width: 820px; width: 100%; margin: 0 auto;
+    }
+    .reader-title { color: var(--gold); font-family: 'Noto Naskh Arabic', serif; font-size: 28px; text-align: center; margin-bottom: 6px; }
+    .reader-sub { color: var(--cyan); font-size: 13.5px; text-align: center; margin-bottom: 20px; }
+    .reader-p {
+      color: #F3F6FA; line-height: 2.15; margin-bottom: 16px; text-align: justify;
+      font-size: 17px; background: rgba(20, 38, 52, 0.55);
+      padding: 14px 16px; border-radius: 14px; border-right: 3px solid var(--gold);
+    }
+    .reader-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 94;
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(9, 20, 28, 0.98); border-top: 1.5px solid rgba(232, 192, 104, 0.45);
+    }
 
     .compass-wrap { text-align: center; padding: 20px; }
     .compass-dial { width: 190px; height: 190px; margin: 14px auto; border-radius: 50%; border: 3px solid var(--gold); position: relative; background: radial-gradient(circle, #142B38, #071218); }
@@ -305,6 +398,8 @@
 </head>
 <body>
   <div class="ambient-grid"></div>
+  <div class="light-orb"></div>
+  <div class="light-orb two"></div>
 
   <!-- Cover -->
   <div class="cover-overlay" id="coverOverlay">
@@ -376,6 +471,25 @@
     </footer>
   </div>
 
+  <!-- Fullscreen Detail Reader (For Prophets & Stories) -->
+  <div class="reader-overlay" id="detailReader">
+    <div class="reader-topbar">
+      <button class="btn-gold" onclick="closeDetailReader()">→ گەڕانەوە</button>
+      <strong id="detailTopTitle" style="color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></strong>
+      <div class="controls">
+        <button onclick="adjustDetailFont(-2)">A-</button>
+        <button onclick="adjustDetailFont(2)">A+</button>
+        <button onclick="copyDetailText()">کۆپی</button>
+      </div>
+    </div>
+    <div class="reader-scroll" id="detailScroll"></div>
+    <div class="reader-nav">
+      <button onclick="stepDetailReader(-1)">← پێشوو</button>
+      <button class="btn-cyan" id="detailBookmarkBtn" onclick="toggleDetailBookmark()">دڵخواز</button>
+      <button onclick="stepDetailReader(1)">داهاتوو →</button>
+    </div>
+  </div>
+
   <!-- Fullscreen Quran Screen (With Top Menu Only Inside Quran + Bottom Bar) -->
   <div class="quran-screen" id="quranScreen">
     <div class="quran-topbar">
@@ -394,7 +508,7 @@
       <select id="juzSelect" onchange="jumpToJuz(this.value); toggleQuranMenu(false);"></select>
 
       <label style="font-size:12px;color:#A9B8CC;">گۆڕینی قورئانخوێن:</label>
-      <select id="reciterSelect" onchange="savePrefs(); loadSurah(currentSurah, isContinuous);">
+      <select id="reciterSelect" onchange="savePrefs(); updateReciterLabel(); loadSurah(currentSurah, isContinuous);">
         <option value="ar.alafasy">میشاری ئەلعەفاسی</option>
         <option value="ar.mahermuaiqly">ماهیر مەعیقلی</option>
         <option value="ar.abdulbasitmurattal">عەبدولباست</option>
@@ -516,8 +630,34 @@
       hajj: [{ meta: 'حەج و عومرە', title: 'ئیحرام و تەلبییە', body: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ.' }],
       names: [{ meta: '١', title: 'الرَّحْمَنُ', body: 'میهرەبانی گشتی.' }],
       salah: [{ meta: 'نوێژ', title: 'مەرج و دەستنوێژ', body: 'پاکبوونەوە و ڕووکردنە قیبلە.' }],
-      stories: [{ num: 1, meta: 'چیرۆکی ١', title: 'هاوەڵانی ئەشکەوت', subtitle: 'ئیمان و پاراستنی خوا', body: 'چیرۆکی گەنجە باوەڕدارەکان.' }],
-      prophets: [{ num: 1, meta: 'پێغەمبەر ١', title: 'ئادەم (عەلیه السلام)', subtitle: 'باوکی مرۆڤایەتی', body: 'یەکەم پێغەمبەر.' }],
+      stories: [
+        {
+          num: 1,
+          meta: 'چیرۆکی ١',
+          title: 'چیرۆکی پێغەمبەر موسا و فیرعەون و حەزرەتی خضر',
+          subtitle: 'لە نیلەوە تا نوقمبوونی فیرعەون و وانەکانی خضر',
+          paragraphs: [
+            'لە کاتێکدا فیرعەون لە میسر ستەمی دەکرد و منداڵانی کوڕی بەنی ئیسرائیلی دەکوشت، خوای گەورە موسای لە سندوقێکدا بە ئاوی نیلدا پاراست و لە کۆشکی فیرعەوندا پەروەردەی کرد.',
+            'دوای پێغەمبەرایەتی لە کێوی توور و ڕووبەڕووبوونەوە لەگەڵ فیرعەون، دەریای سوور شەق بوو و باوەڕداران پەڕینەوە، بەڵام فیرعەون و سوپاکەی لەناوچوون.',
+            'دواتر موسا لەگەڵ حەزرەتی خضر گەشتێکی پڕحیکمەتی ئەنجام دا (کەشتییەکە، منداڵەکە و دیوارەکە) کە فێری دەکات نهێنی و حیکمەتی خوا زۆر لە ڕواڵەت قووڵترە.'
+          ]
+        },
+        { num: 2, meta: 'چیرۆکی ٢', title: 'هاوەڵانی ئەشکەوت', subtitle: 'ئیمان و پاراستنی خوا', body: 'چیرۆکی گەنجە باوەڕدارەکان کە ٣٠٩ ساڵ لە ئەشکەوتدا مانەوە.' }
+      ],
+      prophets: [
+        {
+          num: 1,
+          meta: 'پێغەمبەر ١',
+          title: 'حەزرەتی موسا (عەلیه السلام)',
+          subtitle: 'کەلیمەڵڵا • لەدایکبوون تا لەناوبردنی فیرعەون و خضر',
+          paragraphs: [
+            'لە میسر لەدایکبوو و بە ئیلهامی خوا خرایە ناو ئاوی نیلەوە تا گەیشتە کۆشکی فیرعەون و بە سەلامەتی گەورە بوو.',
+            'پاش هاتنەخوارەوەی پەیام لە کێوی توور، بە موعجیزەی گۆچان و دەستی نوورانی ڕووبەڕووی فیرعەون و جادووگەرەکان بووەوە، و لە کۆتاییدا بەنی ئیسرائیل پەڕینەوە و فیرعەون نوقم بوو.',
+            'لە گەشتەکەیدا لەگەڵ حەزرەتی خضر سێ وانەی مەزنی لە حیکمەتی پەروەردگار فێر بوو.'
+          ]
+        },
+        { num: 2, meta: 'پێغەمبەر ٢', title: 'ئادەم (عەلیه السلام)', subtitle: 'باوکی مرۆڤایەتی', body: 'یەکەم پێغەمبەر.' }
+      ],
       companions: [{ num: 1, meta: 'هاوەڵ ١', title: 'ئەبووبەکری سدیق', subtitle: 'یەکەم خەلیفە', body: 'نزیکترین هاوەڵی پێغەمبەر ﷺ.' }],
       seerah: [{ meta: 'ژیاننامە', title: 'لەدایکبوون و کۆچ', body: 'ژیاننامەی پێغەمبەر محەمەد ﷺ.' }]
     };
@@ -536,7 +676,6 @@
 
     const STORAGE_KEY = 'sonbol_state_v3';
     const OFFLINE_QURAN_KEY = 'sonbol_offline_quran_v1';
-    const OFFLINE_PRAYER_KEY = 'sonbol_offline_prayer_v1';
 
     let state = {
       dialect: 'sorani', reciter: 'ar.alafasy', surah: 1,
@@ -544,15 +683,22 @@
       showTranslation: true, bookmarks: [], completedSurahs: []
     };
     let currentSurah = 1, currentAyahs = [], currentSurahMeta = null, currentIndex = 0, surahListCache = [];
-    let isContinuous = false, activeSection = 'quran', tasbih = 0, audioCtx = null;
+    let isContinuous = false, activeSection = 'quran', audioCtx = null;
+    let detailType = 'prophets', detailIndex = 0, detailFontSize = 17;
 
     const audio = document.getElementById('audio');
 
     function getData() {
-      const base = (window.SONBOL_DATA || window.SIMBOL_DATA || {});
+      const sources = [window.SONBOL_DATA, window.SONBOL_DATA_2, window.SONBOL_DATA_3, window.SONBOL_DATA_4, window.SIMBOL_DATA].filter(Boolean);
       const merged = { ...FALLBACK_DATA };
-      for (const k of Object.keys(FALLBACK_DATA)) {
-        if (Array.isArray(base[k]) && base[k].length) merged[k] = base[k];
+      for (const src of sources) {
+        for (const k of Object.keys(src)) {
+          if (Array.isArray(src[k]) && src[k].length) {
+            merged[k] = k === 'prophets' || k === 'stories'
+              ? [...src[k], ...(merged[k] || []).filter(fb => !src[k].some(x => x.title === fb.title))]
+              : src[k];
+          }
+        }
       }
       return merged;
     }
@@ -579,7 +725,7 @@
     function savePrefs() {
       state.dialect = document.getElementById('dialectSelect').value;
       state.reciter = document.getElementById('reciterSelect').value;
-      state.surah = currentSurah; state.tasbih = tasbih;
+      state.surah = currentSurah;
       state.oled = document.body.classList.contains('oled');
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
@@ -589,7 +735,8 @@
       document.getElementById('dialectSelect').value = state.dialect || 'sorani';
       document.getElementById('reciterSelect').value = state.reciter || 'ar.alafasy';
       document.documentElement.style.setProperty('--quran-font-scale', String(state.quranFontScale || 1));
-      tasbih = Number(state.tasbih || 0); currentSurah = Number(state.surah || 1);
+      state.tasbih = Number(state.tasbih || 0);
+      currentSurah = Number(state.surah || 1);
       if (state.oled) document.body.classList.add('oled');
       if (localStorage.getItem(STORAGE_KEY)) document.getElementById('resumeBtn').style.display = 'inline-block';
       document.getElementById('tafsirCard').style.display = state.showTranslation ? 'block' : 'none';
@@ -600,7 +747,7 @@
     }
 
     function enterApp() { playIconSound(); document.getElementById('coverOverlay').classList.add('hidden'); }
-    function openCover() { closeQuranScreen(); document.getElementById('coverOverlay').classList.remove('hidden'); }
+    function openCover() { closeQuranScreen(); closeDetailReader(); document.getElementById('coverOverlay').classList.remove('hidden'); }
     function resumeLastPlace() { enterApp(); openQuranScreen(); }
 
     function toggleClickSound() {
@@ -635,19 +782,38 @@
       r.readAsText(f);
     }
 
+    function apply3DTilt(el) {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--ry', `${(x - 0.5) * 18}deg`);
+        el.style.setProperty('--rx', `${(0.5 - y) * 18}deg`);
+        el.style.setProperty('--gx', `${x * 100}%`);
+        el.style.setProperty('--gy', `${y * 100}%`);
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+      });
+    }
+
     function renderGrid() {
       const isBadini = document.getElementById('dialectSelect').value === 'badini';
       const grid = document.getElementById('iconGrid');
-      grid.innerHTML = SECTIONS.map(s => `
-        <div class="icon-tile" onclick="selectSection('${s.id}')">
-          <div class="icon-orb"><svg viewBox="0 0 24 24">${SVG_ICONS[s.id]}</svg></div>
-          <span>${isBadini ? s.badini : s.sorani}</span>
-        </div>
-      `).join('');
+      grid.innerHTML = '';
+      SECTIONS.forEach((s, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'icon-tile';
+        tile.style.setProperty('--d', `${(idx % 3) * 0.35}s`);
+        tile.innerHTML = `<div class="icon-orb"><svg viewBox="0 0 24 24">${SVG_ICONS[s.id]}</svg></div><span>${isBadini ? s.badini : s.sorani}</span>`;
+        tile.onclick = () => selectSection(s.id);
+        apply3DTilt(tile);
+        grid.appendChild(tile);
+      });
     }
 
     function goHomeHub() {
       closeQuranScreen();
+      closeDetailReader();
       document.getElementById('hubSection').style.display = 'block';
       document.getElementById('pageSection').style.display = 'none';
     }
@@ -660,10 +826,17 @@
       document.getElementById('hubSection').style.display = 'none';
       document.getElementById('pageSection').style.display = 'block';
       document.getElementById('pageTitle').textContent = sec ? sec.sorani : id;
+      document.getElementById('searchInput').value = '';
+      renderActiveView();
+    }
+
+    function renderActiveView() {
+      const id = activeSection;
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const body = document.getElementById('pageBody');
 
       if (id === 'tasbih') {
-        body.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:52px;color:var(--gold);font-weight:800;" id="tNum">${tasbih}</div><button class="btn-gold" style="padding:12px 28px;" onclick="tasbih++;savePrefs();document.getElementById('tNum').textContent=tasbih;">+١</button> <button onclick="tasbih=0;savePrefs();document.getElementById('tNum').textContent=0;">سفر</button></div>`;
+        body.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:52px;color:var(--gold);font-weight:800;" id="tNum">${state.tasbih}</div><button class="btn-gold" style="padding:12px 28px;" onclick="state.tasbih++;savePrefs();document.getElementById('tNum').textContent=state.tasbih;">+١</button> <button onclick="state.tasbih=0;savePrefs();document.getElementById('tNum').textContent=0;">سفر</button></div>`;
         return;
       }
       if (id === 'qibla') {
@@ -671,17 +844,119 @@
         return;
       }
       if (id === 'prayer') {
-        body.innerHTML = `<select id="citySel" onchange="loadPrayer()" style="margin-bottom:10px;">${CITIES.map((c,i)=>`<option value="${i}">${c.name}</option>`).join('')}</select><div class="cards" id="prayerCards"></div>`;
-        loadPrayer(); return;
-      }
-      if (id === 'hadith') {
-        body.innerHTML = `<div class="cards">${HADITHS_240.slice(0, 40).map(h => `<div class="card"><span class="meta">#${h.id} • ${h.source}</span><h3>${h.arabic}</h3><p>${h.kurdish}</p></div>`).join('')}</div>`;
+        if (!document.getElementById('prayerCards')) {
+          body.innerHTML = `<select id="citySel" onchange="loadPrayer()" style="margin-bottom:10px;">${CITIES.map((c,i)=>`<option value="${i}">${c.name}</option>`).join('')}</select><div class="cards" id="prayerCards"></div>`;
+        }
+        loadPrayer();
         return;
       }
-      const list = getData()[id] || [];
+      if (id === 'hadith') {
+        const list = HADITHS_240.filter(h => !q || h.arabic.toLowerCase().includes(q) || h.kurdish.toLowerCase().includes(q));
+        body.innerHTML = `<div class="cards">${list.slice(0, 60).map(h => `<div class="card"><span class="meta">#${h.id} • ${h.source}</span><h3>${h.arabic}</h3><p>${h.kurdish}</p></div>`).join('')}</div>`;
+        return;
+      }
+      if (id === 'bookmarks') {
+        const list = state.bookmarks || [];
+        body.innerHTML = list.length
+          ? `<div class="cards">${list.map((b, i) => `<div class="card clickable" onclick="openDetailReader('${b.type}', ${b.index})"><span class="meta">${b.meta || ''}</span><h3>${b.title}</h3><p>${b.subtitle || ''}</p></div>`).join('')}</div>`
+          : `<div class="card">هیچ دڵخوازێک تۆمار نەکراوە.</div>`;
+        return;
+      }
+
+      const list = (getData()[id] || []).filter(it =>
+        !q || (it.title || '').toLowerCase().includes(q) || (it.body || '').toLowerCase().includes(q) || (it.paragraphs || []).join(' ').toLowerCase().includes(q)
+      );
+
+      if (id === 'prophets' || id === 'stories') {
+        body.innerHTML = list.length
+          ? `<div class="story-grid">${list.map((it, i) => `
+              <div class="story-icon-tile" onclick="openDetailReader('${id}', ${i})">
+                <div class="story-badge">${it.num || i + 1}</div>
+                <h3 style="color:var(--gold);font-size:14px;margin-bottom:4px;">${it.title || ''}</h3>
+                <span class="meta">${it.subtitle || it.meta || ''}</span>
+              </div>
+            `).join('')}</div>`
+          : `<div class="card">هیچ داتایەک نییە.</div>`;
+        return;
+      }
+
       body.innerHTML = list.length
         ? `<div class="cards">${list.map(it => `<div class="card"><span class="meta">${it.meta||''}</span><h3>${it.title||''}</h3><p>${it.body||''}</p></div>`).join('')}</div>`
         : `<div class="card">هیچ داتایەک نییە.</div>`;
+    }
+
+    /* ===== FULL-PAGE READER FOR PROPHETS & STORIES ===== */
+    function openDetailReader(type, index) {
+      const list = getData()[type] || [];
+      if (!list.length) return;
+      detailType = type;
+      detailIndex = Math.max(0, Math.min(list.length - 1, index));
+      const item = list[detailIndex];
+
+      document.body.classList.add('reader-fullscreen');
+      document.getElementById('detailReader').classList.add('open');
+      document.getElementById('detailTopTitle').textContent = item.meta || item.title;
+
+      const paras = Array.isArray(item.paragraphs) && item.paragraphs.length
+        ? item.paragraphs
+        : [item.body || ''];
+
+      document.getElementById('detailScroll').innerHTML = `
+        <h1 class="reader-title">${item.title || ''}</h1>
+        <div class="reader-sub">${item.subtitle || item.meta || ''}</div>
+        <div id="detailContent">
+          ${paras.map(p => `<p class="reader-p" style="font-size:${detailFontSize}px;">${p}</p>`).join('')}
+        </div>
+      `;
+      document.getElementById('detailScroll').scrollTop = 0;
+      updateDetailBookmarkBtn();
+    }
+
+    function closeDetailReader() {
+      document.body.classList.remove('reader-fullscreen');
+      document.getElementById('detailReader').classList.remove('open');
+    }
+
+    function stepDetailReader(delta) {
+      const list = getData()[detailType] || [];
+      if (!list.length) return;
+      openDetailReader(detailType, (detailIndex + delta + list.length) % list.length);
+    }
+
+    function adjustDetailFont(delta) {
+      detailFontSize = Math.max(14, Math.min(28, detailFontSize + delta));
+      document.querySelectorAll('#detailContent .reader-p').forEach(p => p.style.fontSize = detailFontSize + 'px');
+    }
+
+    function copyDetailText() {
+      const item = (getData()[detailType] || [])[detailIndex];
+      if (!item) return;
+      const text = `${item.title}\n\n${(item.paragraphs || [item.body || '']).join('\n\n')}`;
+      navigator.clipboard?.writeText(text).then(() => showToast('کۆپی کرا ✓')).catch(() => showToast('کۆپی نەکرا'));
+    }
+
+    function toggleDetailBookmark() {
+      const item = (getData()[detailType] || [])[detailIndex];
+      if (!item) return;
+      state.bookmarks = state.bookmarks || [];
+      const exists = state.bookmarks.findIndex(b => b.type === detailType && b.title === item.title);
+      if (exists >= 0) {
+        state.bookmarks.splice(exists, 1);
+        showToast('لە دڵخواز لابرا');
+      } else {
+        state.bookmarks.unshift({ type: detailType, index: detailIndex, title: item.title, subtitle: item.subtitle || '', meta: item.meta || '' });
+        showToast('زیادکرا بۆ دڵخواز ✓');
+      }
+      savePrefs();
+      updateDetailBookmarkBtn();
+    }
+
+    function updateDetailBookmarkBtn() {
+      const item = (getData()[detailType] || [])[detailIndex];
+      const btn = document.getElementById('detailBookmarkBtn');
+      if (!item || !btn) return;
+      const saved = (state.bookmarks || []).some(b => b.type === detailType && b.title === item.title);
+      btn.textContent = saved ? 'لە دڵخوازە ✓' : 'دڵخواز';
     }
 
     /* ===== QURAN FULLSCREEN CONTROLS ===== */
@@ -840,7 +1115,7 @@
     }
 
     async function loadPrayer() {
-      const idx = document.getElementById('citySel').value || 0;
+      const idx = document.getElementById('citySel')?.value || 0;
       const c = CITIES[idx];
       try {
         const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${c.lat}&longitude=${c.lon}&method=3`);
@@ -854,3 +1129,4 @@
   </script>
 </body>
 </html>
+```[cite: 9]
