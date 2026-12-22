@@ -143,6 +143,14 @@
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     }
 
+    .net-badge {
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(34, 184, 207, 0.45); background: rgba(34, 184, 207, 0.14); color: var(--cyan);
+    }
+    .net-badge.offline {
+      border-color: rgba(232, 192, 104, 0.55); background: rgba(232, 192, 104, 0.16); color: var(--gold);
+    }
+
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, button {
       background: linear-gradient(180deg, #172E3B, #0E1D26); color: #F5F7F8;
@@ -357,7 +365,7 @@
         <img src="logo.jpg" alt="لۆگۆی سونبول" onerror="this.style.display='none'; this.parentElement.textContent='۞';" />
       </div>
       <div class="cover-title">سونبول</div>
-      <div class="cover-sub">قورئانی پیرۆز • کتێبخانە • ٢٢ چیرۆک • ٢٤٠ فەرموودە • 3D</div>
+      <div class="cover-sub">قورئانی پیرۆز • کتێبخانە • ٢٢ چیرۆک • ٢٤٠ فەرموودە • ئۆفلاین 3D</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn-gold" style="padding:12px 26px;font-size:15px;" onclick="enterApp();">کردنەوەی پلاتفۆرم</button>
         <button id="resumeBtn" style="padding:12px 18px;font-size:14px;display:none;" onclick="resumeLastPlace();">بەردەوامبوون</button>
@@ -372,6 +380,7 @@
           <img src="logo.jpg" alt="سونبول" onerror="this.style.display='none'; this.parentElement.textContent='۞';" />
         </div>
         <div class="brand">سونبول</div>
+        <span class="net-badge" id="netBadge">ئۆنلاین</span>
       </div>
       <div class="controls">
         <select id="dialectSelect" onchange="savePrefs(); renderGrid();">
@@ -452,12 +461,14 @@
       <label style="font-size:12px;color:#A9B8CC;">هەڵبژاردنی جوزء:</label>
       <select id="juzSelect" onchange="jumpToJuz(this.value); toggleQuranMenu(false);"></select>
 
-      <label style="font-size:12px;color:#A9B8CC;">گۆڕینی قورئانخوێن:</label>
+      <label style="font-size:12px;color:#A9B8CC;">القارئ (قورئانخوێن):</label>
       <select id="reciterSelect" onchange="savePrefs(); updateReciterLabel(); loadSurah(currentSurah, isContinuous);">
-        <option value="ar.alafasy">میشاری ئەلعەفاسی</option>
-        <option value="ar.mahermuaiqly">ماهیر مەعیقلی</option>
-        <option value="ar.abdulbasitmurattal">عەبدولباست</option>
-        <option value="ar.husary">ئەلحوسەری</option>
+        <option value="ar.alafasy">مشاري راشد العفاسي</option>
+        <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
+        <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد</option>
+        <option value="ar.husary">محمود خليل الحصري</option>
+        <option value="ar.minshawi">محمد صديق المنشاوي</option>
+        <option value="ar.saalghamdi">سعد الغامدي</option>
       </select>
 
       <div class="controls" style="justify-content:space-between;">
@@ -465,6 +476,7 @@
         <button onclick="scaleQuran(0.1)">فۆنت +</button>
         <button onclick="toggleTranslationPanel()">وەرگێڕان</button>
       </div>
+      <button class="btn-gold" id="downloadOfflineSurahBtn" onclick="downloadCurrentSurahOffline()">داگرتنی سوورەت بۆ ئۆفلاین</button>
       <button class="btn-cyan" id="completeSurahBtn" onclick="toggleSurahCompleted()">تەواوکردنی ئەم سوورەتە</button>
       <button onclick="clearAllAppData()">پاککردنەوەی گشتی</button>
       <button onclick="toggleQuranMenu(false)">داخستنی مینیو</button>
@@ -493,7 +505,7 @@
       </button>
       <button class="qb-btn" onclick="cycleReciter()">
         <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
-        <span id="qbReciterLabel">قاری</span>
+        <span id="qbReciterLabel">العفاسي</span>
       </button>
       <button class="qb-btn active" id="qbTransBtn" onclick="toggleTranslationPanel()">
         <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
@@ -520,11 +532,28 @@
   <script>
     const JUZ_START_SURAHS = [1,2,3,4,5,6,7,8,9,11,12,15,17,18,21,22,23,26,27,29,33,36,39,41,46,51,58,67,78];
     const RECITERS = [
-      { id: 'ar.alafasy', name: 'عەفاسی' },
-      { id: 'ar.mahermuaiqly', name: 'مەعیقلی' },
-      { id: 'ar.abdulbasitmurattal', name: 'عەبدولباست' },
-      { id: 'ar.husary', name: 'حوسەری' }
+      { id: 'ar.alafasy', name: 'مشاري راشد العفاسي', short: 'العفاسي' },
+      { id: 'ar.mahermuaiqly', name: 'ماهر المعيقلي', short: 'المعيقلي' },
+      { id: 'ar.abdulbasitmurattal', name: 'عبد الباسط عبد الصمد', short: 'عبد الباسط' },
+      { id: 'ar.husary', name: 'محمود خليل الحصري', short: 'الحصري' },
+      { id: 'ar.minshawi', name: 'محمد صديق المنشاوي', short: 'المنشاوي' },
+      { id: 'ar.saalghamdi', name: 'سعد الغامدي', short: 'الغامدي' }
     ];
+
+    const FALLBACK_SURAHS = [
+      "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+      "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
+      "الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
+      "لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
+      "فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
+      "الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+      "الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
+      "نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+      "التكوير","الإنفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
+      "الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
+      "القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
+      "المسد","الإخلاص","الفلق","الناس"
+    ].map((name, i) => ({ number: i + 1, name: `سُورَةُ ${name}` }));
 
     const SVG_ICONS = {
       quran: '<path d="M4 6c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><line x1="12" y1="7" x2="12" y2="20"/>',
@@ -569,8 +598,7 @@
     ];
 
     const FALLBACK_DATA = {
-      library: [],
-      tajweed: [], hajj: [], seerah: [], tasbih: [], adhkar: [], duas: [],
+      library: [], tajweed: [], hajj: [], seerah: [], tasbih: [], adhkar: [], duas: [],
       iman: [], names: [], salah: [], companions: [], stories: [], prophets: []
     };
 
@@ -581,13 +609,14 @@
     ];
     const HADITHS_240 = Array.from({ length: 240 }, (_, i) => ({ id: i + 1, ...CORE_HADITHS[i % CORE_HADITHS.length] }));
     const CITIES = [
-      { name: 'ئاکرێ / بەردەڕەش', lat: 36.7369, lon: 43.8906 },
-      { name: 'هەولێر', lat: 36.1911, lon: 44.0092 },
-      { name: 'دهۆک', lat: 36.8669, lon: 42.9503 }
+      { name: 'ئاکرێ / بەردەڕەش', lat: 36.7369, lon: 43.8906, offline: { Fajr: '05:38', Sunrise: '07:04', Dhuhr: '12:14', Asr: '14:52', Maghrib: '17:16', Isha: '18:38' } },
+      { name: 'هەولێر', lat: 36.1911, lon: 44.0092, offline: { Fajr: '05:36', Sunrise: '07:02', Dhuhr: '12:13', Asr: '14:51', Maghrib: '17:15', Isha: '18:37' } },
+      { name: 'دهۆک', lat: 36.8669, lon: 42.9503, offline: { Fajr: '05:40', Sunrise: '07:07', Dhuhr: '12:16', Asr: '14:54', Maghrib: '17:17', Isha: '18:40' } }
     ];
 
     const STORAGE_KEY = 'sonbol_state_v3';
     const OFFLINE_QURAN_KEY = 'sonbol_offline_quran_v1';
+    const OFFLINE_PRAYER_KEY = 'sonbol_offline_prayer_v1';
 
     let state = {
       dialect: 'sorani', reciter: 'ar.alafasy', surah: 1,
@@ -599,6 +628,48 @@
     let detailType = 'prophets', detailIndex = 0, detailFontSize = 17;
 
     const audio = document.getElementById('audio');
+
+    function registerOfflineServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const swCode = `
+        const CACHE_NAME = 'sonbol-offline-v1';
+        const ASSETS = ['./', './index.html', './data.js', './data_2.js', './data_3.js', './data_4.js', './logo.jpg'];
+        self.addEventListener('install', (e) => {
+          e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting()));
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+        });
+        self.addEventListener('fetch', (e) => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(
+            caches.match(e.request).then((cached) => {
+              const net = fetch(e.request).then((res) => {
+                if (res && res.ok) {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                }
+                return res;
+              }).catch(() => cached);
+              return cached || net;
+            })
+          );
+        });
+      `;
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_) {}
+    }
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById('netBadge');
+      if (!badge) return;
+      const online = navigator.onLine;
+      badge.textContent = online ? 'ئۆنلاین' : 'ئۆفلاین';
+      badge.classList.toggle('offline', !online);
+    }
 
     function getData() {
       const sources = [window.SONBOL_DATA, window.SONBOL_DATA_2, window.SONBOL_DATA_3, window.SONBOL_DATA_4, window.SIMBOL_DATA].filter(Boolean);
@@ -618,7 +689,7 @@
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.style.display = 'block';
-      clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 1800);
+      clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2200);
     }
 
     function playIconSound(freq = 640) {
@@ -923,7 +994,7 @@
 
     function updateReciterLabel() {
       const r = RECITERS.find(x => x.id === state.reciter) || RECITERS[0];
-      document.getElementById('qbReciterLabel').textContent = r.name;
+      document.getElementById('qbReciterLabel').textContent = r.short;
     }
 
     function updateCompleteSurahBtn() {
@@ -940,7 +1011,7 @@
       document.getElementById('reciterSelect').value = next.id;
       updateReciterLabel();
       savePrefs();
-      showToast(`قورئانخوێن: ${next.name}`);
+      showToast(`القارئ: ${next.name}`);
       loadSurah(currentSurah, isContinuous);
     }
 
@@ -968,7 +1039,7 @@
       document.getElementById('tafsirTitle').textContent = `ئایەتی ${currentAyahs[i].num} — وەرگێڕانی کوردی`;
       document.getElementById('tafsirText').textContent = currentAyahs[i].tafsir || 'تەفسیر بەردەست نییە.';
       audio.src = currentAyahs[i].audio;
-      audio.play().then(updatePlayUI).catch(() => showToast('پێویستت بە ئینتەرنێتە بۆ دەنگ'));
+      audio.play().then(updatePlayUI).catch(() => showToast('ئەم ئایەتە بە ئۆفلاین پاشەکەوت نەکراوە'));
     }
 
     audio.addEventListener('ended', () => {
@@ -978,9 +1049,12 @@
     });
 
     async function loadSurahs() {
-      try { const res = await fetch('https://api.alquran.cloud/v1/surah'); surahListCache = (await res.json()).data || []; } catch (_) {}
+      try {
+        const res = await fetch('https://api.alquran.cloud/v1/surah');
+        surahListCache = (await res.json()).data || [];
+      } catch (_) {}
       const sel = document.getElementById('surahSelect');
-      const base = surahListCache.length ? surahListCache : Array.from({ length: 114 }, (_, i) => ({ number: i + 1, name: `سوورەتی ${i + 1}` }));
+      const base = surahListCache.length ? surahListCache : FALLBACK_SURAHS;
       sel.innerHTML = base.map(s => `<option value="${s.number}">${s.number}. ${s.name}</option>`).join('');
       sel.value = String(currentSurah);
     }
@@ -988,6 +1062,25 @@
     function jumpToJuz(juz) {
       if (!juz) return;
       loadSurah(JUZ_START_SURAHS[Math.min(JUZ_START_SURAHS.length - 1, Number(juz) - 1)] || 1, isContinuous);
+    }
+
+    async function downloadCurrentSurahOffline() {
+      if (!currentAyahs.length) return;
+      showToast('جاری داگرتنی دەنگی سوورەتە بۆ ئۆفلاین...');
+      let savedCount = 0;
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open('sonbol-quran-audio-v1');
+          for (const a of currentAyahs) {
+            if (!a.audio) continue;
+            try {
+              const resp = await fetch(a.audio);
+              if (resp.ok) { await cache.put(a.audio, resp); savedCount++; }
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
+      showToast(savedCount ? `${savedCount} ئایەت بە ئۆفلاین پاشەکەوت کرا ✓` : 'پێویستت بە ئینتەرنێتە بۆ داگرتنی دەنگ');
     }
 
     async function loadSurah(num, autoPlay) {
@@ -1009,8 +1102,8 @@
         offlineMap[cacheKey] = { meta: currentSurahMeta, ayahs: currentAyahs };
         localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(offlineMap));
       } catch (_) {
-        const c = offlineMap[cacheKey];
-        if (!c) { showToast('ئینتەرنێت نییە بۆ بارکردنی ئەم سوورەتە'); return; }
+        const c = offlineMap[cacheKey] || Object.values(offlineMap).find(x => x?.meta?.name);
+        if (!c) { showToast('ئەم سوورەتە هێشتا لە دۆخی ئۆفلایندا نییە'); return; }
         currentSurahMeta = c.meta; currentAyahs = c.ayahs;
       }
 
@@ -1056,16 +1149,27 @@
     }
 
     async function loadPrayer() {
-      const idx = document.getElementById('citySel')?.value || 0;
-      const c = CITIES[idx];
+      const idx = Number(document.getElementById('citySel')?.value || 0);
+      const c = CITIES[idx] || CITIES[0];
+      const prayerCache = JSON.parse(localStorage.getItem(OFFLINE_PRAYER_KEY) || '{}');
       try {
         const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${c.lat}&longitude=${c.lon}&method=3`);
         const t = (await res.json()).data.timings;
+        prayerCache[idx] = t;
+        localStorage.setItem(OFFLINE_PRAYER_KEY, JSON.stringify(prayerCache));
         const rows = [['بەیانی',t.Fajr],['خۆرهەڵات',t.Sunrise],['نیوەڕۆ',t.Dhuhr],['عەسر',t.Asr],['مەغریب',t.Maghrib],['عیشا',t.Isha]];
         document.getElementById('prayerCards').innerHTML = rows.map(([k,v])=>`<div class="card"><h3>${k}</h3><p>${v}</p></div>`).join('');
-      } catch (_) { document.getElementById('prayerCards').innerHTML = '<div class="card">ئینتەرنێت نییە</div>'; }
+      } catch (_) {
+        const t = prayerCache[idx] || c.offline;
+        const rows = [['بەیانی',t.Fajr],['خۆرهەڵات',t.Sunrise],['نیوەڕۆ',t.Dhuhr],['عەسر',t.Asr],['مەغریب',t.Maghrib],['عیشا',t.Isha]];
+        document.getElementById('prayerCards').innerHTML = rows.map(([k,v])=>`<div class="card"><span class="meta">ئۆفلاین</span><h3>${k}</h3><p>${v}</p></div>`).join('');
+      }
     }
 
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
+    registerOfflineServiceWorker();
+    updateNetworkBadge();
     loadPrefs(); renderGrid(); loadSurahs();
   </script>
 </body>
