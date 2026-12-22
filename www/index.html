@@ -9,17 +9,17 @@
   <style>
     :root {
       --bg: #060E14;
-      --surface: rgba(14, 30, 40, 0.9);
+      --surface: rgba(14, 30, 40, 0.92);
       --text: #F5F7F8;
       --muted: #A9B8CC;
       --card-a: rgba(22, 44, 57, 0.92);
       --card-b: rgba(11, 23, 31, 0.96);
       --paper: #FDF9F0;
-      --paper-border: #D4AF37;
+      --paper-border: #C99A2E;
       --gold: #E8C068;
       --cyan: #22B8CF;
       --ink: #1A1612;
-      --pattern-opacity: 0.085;
+      --pattern-opacity: 0.11;
       --quran-font: 'Scheherazade New', 'Noto Naskh Arabic', serif;
       --ui-font: 'Vazirmatn', 'Noto Naskh Arabic', system-ui, sans-serif;
       --quran-font-scale: 1;
@@ -27,22 +27,22 @@
 
     body.day {
       --bg: #F4EFE4;
-      --surface: rgba(255, 252, 245, 0.95);
+      --surface: rgba(255, 252, 245, 0.96);
       --text: #1B242B;
       --muted: #5A6772;
       --card-a: #FFFDF8;
       --card-b: #F5EFE2;
       --gold: #A97916;
       --cyan: #0E7C90;
-      --pattern-opacity: 0.07;
+      --pattern-opacity: 0.09;
     }
-    body.oled { --bg: #000000; --surface: rgba(7, 10, 13, 0.96); --pattern-opacity: 0.05; }
+    body.oled { --bg: #000000; --surface: rgba(7, 10, 13, 0.97); --pattern-opacity: 0.07; }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       background:
-        radial-gradient(circle at 16% 10%, rgba(232, 192, 104, 0.16), transparent 44%),
-        radial-gradient(circle at 86% 18%, rgba(34, 184, 207, 0.15), transparent 45%),
+        radial-gradient(circle at 15% 12%, rgba(232, 192, 104, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(34, 184, 207, 0.14), transparent 46%),
         var(--bg);
       color: var(--text);
       font-family: var(--ui-font);
@@ -51,14 +51,15 @@
       overflow-x: hidden;
     }
 
+    /* باگراوندی ئیسلامیی ورد و نایاب (Rub el Hizb + Arabesque Rosette) */
     .islamic-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       opacity: var(--pattern-opacity);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23E8C068' stroke-width='1'%3E%3Cpolygon points='60,8 75,35 106,35 83,56 92,86 60,69 28,86 37,56 14,35 45,35'/%3E%3Ccircle cx='60' cy='60' r='44'/%3E%3Cpath d='M0 60 L20 40 L40 60 L20 80 Z'/%3E%3Cpath d='M80 60 L100 40 L120 60 L100 80 Z'/%3E%3Cpath d='M60 0 L80 20 L60 40 L40 20 Z'/%3E%3Cpath d='M60 80 L80 100 L60 120 L40 100 Z'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 140px 140px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23E8C068' stroke-width='0.9'%3E%3Crect x='45' y='45' width='90' height='90'/%3E%3Crect x='45' y='45' width='90' height='90' transform='rotate(45 90 90)'/%3E%3Ccircle cx='90' cy='90' r='62' stroke-dasharray='4 3'/%3E%3Ccircle cx='90' cy='90' r='36'/%3E%3Ccircle cx='90' cy='90' r='14'/%3E%3Cpath d='M90 0 L90 28 M90 152 L90 180 M0 90 L28 90 M152 90 L180 90'/%3E%3Cpath d='M0 0 L38 38 M180 0 L142 38 M0 180 L38 142 M180 180 L142 142' opacity='0.65'/%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Ccircle cx='180' cy='0' r='26'/%3E%3Ccircle cx='0' cy='180' r='26'/%3E%3Ccircle cx='180' cy='180' r='26'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px;
     }
 
     body.quran-fullscreen, body.reader-fullscreen { padding: 0; overflow: hidden; }
@@ -67,9 +68,9 @@
       position: fixed; inset: 0; z-index: 100;
       background: radial-gradient(circle at center, rgba(17, 39, 52, 0.92) 0%, rgba(5, 12, 17, 0.98) 100%);
       display: grid; place-items: center; padding: 20px;
-      transition: opacity 0.45s ease, transform 0.65s ease;
+      transition: opacity 0.4s ease, transform 0.6s ease;
     }
-    .cover-overlay.hidden { opacity: 0; transform: scale(1.05); pointer-events: none; }
+    .cover-overlay.hidden { opacity: 0; transform: scale(1.04); pointer-events: none; }
     .cover-card {
       width: min(460px, 100%); padding: 38px 26px; border-radius: 28px;
       background: linear-gradient(155deg, rgba(22, 46, 60, 0.96), rgba(7, 16, 22, 0.98));
@@ -145,25 +146,41 @@
     .story-icon-tile { background: linear-gradient(165deg, var(--card-a), var(--card-b)); border: 1px solid rgba(232, 192, 104, 0.3); border-radius: 16px; padding: 14px 10px; text-align: center; cursor: pointer; }
     .story-badge { width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 12px; background: rgba(232,192,104,0.2); color: var(--gold); display: grid; place-items: center; font-weight: 800; }
 
+    /* Fullscreen Reader with Detailed Islamic Background inside Books/Library */
     .reader-overlay { display: none; position: fixed; inset: 0; z-index: 95; background: var(--bg); flex-direction: column; height: 100dvh; }
     .reader-overlay.open { display: flex; }
     .reader-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1.5px solid rgba(232, 192, 104, 0.45); }
-    .reader-scroll { flex: 1; overflow-y: auto; padding: 16px 14px 96px; }
+    .reader-scroll { flex: 1; overflow-y: auto; padding: 16px 14px 96px; position: relative; }
     .reader-leaf {
       max-width: 920px; margin: 0 auto; min-height: calc(100dvh - 135px);
-      background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.10), transparent 55%), linear-gradient(180deg, #FFFDF7, var(--paper));
-      color: var(--ink); border: 2.5px solid var(--paper-border); border-radius: 20px; padding: 30px 24px;
-      box-shadow: 0 18px 46px rgba(0,0,0,0.42); position: relative;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(circle at top center, rgba(201, 154, 46, 0.14), transparent 52%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23B88624' stroke-opacity='0.14' stroke-width='0.9'%3E%3Crect x='55' y='55' width='110' height='110'/%3E%3Crect x='55' y='55' width='110' height='110' transform='rotate(45 110 110)'/%3E%3Ccircle cx='110' cy='110' r='74' stroke-dasharray='5 4'/%3E%3Ccircle cx='110' cy='110' r='34'/%3E%3Cpath d='M110 0 L110 34 M110 186 L110 220 M0 110 L34 110 M186 110 L220 110'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, #FFFDF8, var(--paper));
+      background-size: auto, 220px 220px, auto;
+      color: var(--ink);
+      border: 3px double var(--paper-border);
+      outline: 1px solid rgba(201, 154, 46, 0.35);
+      outline-offset: -9px;
+      border-radius: 20px; padding: 34px 26px;
+      box-shadow: inset 0 0 0 1px rgba(184, 134, 36, 0.22), 0 18px 46px rgba(0,0,0,0.42);
+      position: relative;
     }
-    .reader-leaf.book-mushaf { max-width: none; width: 100%; min-height: calc(100dvh - 122px); border-radius: 0; border-left: none; border-right: none; padding: 34px clamp(18px, 6vw, 84px) 110px; }
-    .reader-ornament { text-align: center; color: #9A7014; font-family: 'Noto Naskh Arabic', serif; font-size: 16px; letter-spacing: 2px; margin-bottom: 8px; }
+    .reader-leaf.book-mushaf {
+      max-width: none; width: 100%; min-height: calc(100dvh - 122px);
+      border-radius: 0; border-left: none; border-right: none;
+      outline-offset: -12px;
+      padding: 40px clamp(20px, 6vw, 88px) 115px;
+    }
+    .reader-ornament { text-align: center; color: #9A7014; font-family: 'Noto Naskh Arabic', serif; font-size: 18px; letter-spacing: 2px; margin-bottom: 8px; }
     .reader-title { color: #5C4008; font-family: 'Noto Naskh Arabic', serif; font-size: 30px; text-align: center; margin-bottom: 6px; }
     .reader-sub { color: #7C5C12; font-size: 14px; text-align: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1.5px dashed rgba(168, 125, 22, 0.45); }
     .chapter-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 20px; }
     .chapter-chip { background: rgba(212, 175, 55, 0.16); color: #4A3306; border: 1px solid rgba(168, 125, 22, 0.45); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .chapter-chip.active { background: #9A7014; color: #FFFDF7; }
     .reader-chapter-heading { color: #5C4008; font-family: 'Noto Naskh Arabic', serif; font-size: 22px; margin: 22px 0 10px; padding-right: 10px; border-right: 4px solid #C7952D; }
-    .reader-p { color: var(--ink); line-height: 2.35; margin-bottom: 16px; text-align: justify; font-size: 20px; white-space: pre-line; }
+    .reader-p { color: var(--ink); line-height: 2.38; margin-bottom: 16px; text-align: justify; font-size: 20px; white-space: pre-line; }
     .reader-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 96; display: flex; justify-content: space-between; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1.5px solid rgba(232, 192, 104, 0.45); }
 
     .quran-screen { display: none; position: fixed; inset: 0; z-index: 80; background: var(--bg); flex-direction: column; height: 100dvh; }
@@ -180,7 +197,15 @@
     .progress-wrap.active { display: block; }
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width 0.2s ease; }
     .quran-scroll { flex: 1; overflow-y: auto; padding: 12px 12px 92px; display: flex; flex-direction: column; gap: 12px; }
-    .mushaf-leaf { background: linear-gradient(180deg, #FFFDF7, var(--paper)); color: var(--ink); border: 2px solid var(--paper-border); border-radius: 18px; padding: 18px 16px; font-family: var(--quran-font); font-size: calc(26px * var(--quran-font-scale)); line-height: 2.35; text-align: justify; text-align-last: center; }
+    .mushaf-leaf {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(circle at top center, rgba(201, 154, 46, 0.12), transparent 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23B88624' stroke-opacity='0.12' stroke-width='0.9'%3E%3Crect x='50' y='50' width='100' height='100'/%3E%3Crect x='50' y='50' width='100' height='100' transform='rotate(45 100 100)'/%3E%3Ccircle cx='100' cy='100' r='68' stroke-dasharray='4 4'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: auto, 200px 200px;
+      color: var(--ink); border: 2px solid var(--paper-border); border-radius: 18px; padding: 18px 16px;
+      font-family: var(--quran-font); font-size: calc(26px * var(--quran-font-scale)); line-height: 2.35; text-align: justify; text-align-last: center;
+    }
     .surah-banner { margin: 0 auto 12px; padding: 10px 14px; border-radius: 12px; background: rgba(212, 175, 55, 0.2); border: 1px solid rgba(168, 125, 22, 0.55); font-family: var(--ui-font); text-align: center; }
     .surah-banner-title { font-family: 'Noto Naskh Arabic', serif; font-size: 22px; font-weight: 700; color: #5C4008; }
     .bismillah-line { text-align: center; font-family: var(--quran-font); font-size: calc(28px * var(--quran-font-scale)); color: #3A2705; margin-bottom: 12px; }
@@ -328,8 +353,20 @@
 
   <div class="toast" id="toast"></div>
   <audio id="audio"></audio>
-  <script src="data.js"></script>
+  <script src="data.js" onerror="window.__dataMissing = true;"></script>
   <script>
+    const memoryStorage = {};
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (_) { return memoryStorage[key] || null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) { memoryStorage[key] = val; }
+    }
+    function safeClearStorage() {
+      try { localStorage.clear(); } catch (_) {}
+      Object.keys(memoryStorage).forEach(k => delete memoryStorage[k]);
+    }
+
     const UI_TEXT = {
       sorani: {
         brand: 'سونبول', sub: 'قورئانی پیرۆز • کتێبخانە • ٢٢ چیرۆک • ٢٤٠ فەرموودە • ئۆفلاین',
@@ -402,7 +439,7 @@
     ];
     const JUZ_START_SURAHS = [1,2,3,4,5,6,7,8,9,11,12,15,17,18,21,22,23,26,27,29,33,36,39,41,46,51,58,67,78];
 
-    const STORAGE_KEY = 'sonbol_state_v6';
+    const STORAGE_KEY = 'sonbol_state_v7';
     const OFFLINE_QURAN_KEY = 'sonbol_offline_quran_v1';
     const OFFLINE_PRAYER_KEY = 'sonbol_offline_prayer_v1';
 
@@ -418,26 +455,30 @@
     const audio = document.getElementById('audio');
 
     function openAudioDB() {
-      return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return resolve(null);
-        const req = indexedDB.open('SonbolAudioDB', 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('ayahs')) db.createObjectStore('ayahs', { keyPath: 'key' });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+      return new Promise((resolve) => {
+        try {
+          if (!('indexedDB' in window)) return resolve(null);
+          const req = indexedDB.open('SonbolAudioDB', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('ayahs')) db.createObjectStore('ayahs', { keyPath: 'key' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
       });
     }
 
     async function saveAyahAudioOffline(key, blob) {
       const db = await openAudioDB();
-      if (!db) return;
+      if (!db) return false;
       return new Promise((resolve) => {
-        const tx = db.transaction('ayahs', 'readwrite');
-        tx.objectStore('ayahs').put({ key, blob, savedAt: Date.now() });
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
+        try {
+          const tx = db.transaction('ayahs', 'readwrite');
+          tx.objectStore('ayahs').put({ key, blob, savedAt: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
       });
     }
 
@@ -445,10 +486,12 @@
       const db = await openAudioDB();
       if (!db) return null;
       return new Promise((resolve) => {
-        const tx = db.transaction('ayahs', 'readonly');
-        const req = tx.objectStore('ayahs').get(key);
-        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
-        req.onerror = () => resolve(null);
+        try {
+          const tx = db.transaction('ayahs', 'readonly');
+          const req = tx.objectStore('ayahs').get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
       });
     }
 
@@ -459,27 +502,6 @@
         if (blob) count++;
       }
       return count;
-    }
-
-    function registerOfflineServiceWorker() {
-      if (!('serviceWorker' in navigator)) return;
-      const swCode = `
-        const CACHE_NAME = 'sonbol-offline-v4';
-        const ASSETS = ['./', './index.html', './data.js', './logo.jpg'];
-        self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting())));
-        self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
-        self.addEventListener('fetch', (e) => {
-          if (e.request.method !== 'GET') return;
-          e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
-            if (res && res.ok && e.request.url.startsWith(self.location.origin)) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
-            }
-            return res;
-          }).catch(() => cached)));
-        });
-      `;
-      try { navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {}); } catch (_) {}
     }
 
     function showToast(msg) {
@@ -499,11 +521,11 @@
       state.reciter = document.getElementById('reciterSelect').value;
       state.surah = currentSurah;
       state.oled = document.body.classList.contains('oled');
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safeSetStorage(STORAGE_KEY, JSON.stringify(state));
     }
 
     function loadPrefs() {
-      try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (s) state = { ...state, ...s }; } catch (_) {}
+      try { const s = JSON.parse(safeGetStorage(STORAGE_KEY) || 'null'); if (s) state = { ...state, ...s }; } catch (_) {}
       document.getElementById('dialectSelect').value = state.dialect || 'sorani';
       document.getElementById('reciterSelect').value = state.reciter || 'ar.alafasy';
       document.body.classList.toggle('day', state.theme === 'day');
@@ -552,9 +574,8 @@
 
     async function clearAllAppData() {
       cancelDownloadFlag = true;
-      localStorage.clear();
+      safeClearStorage();
       if ('indexedDB' in window) { try { indexedDB.deleteDatabase('SonbolAudioDB'); } catch (_) {} }
-      if ('caches' in window) { try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (_) {} }
       location.reload();
     }
 
@@ -613,6 +634,11 @@
         const pText = Array.isArray(it.paragraphs) ? it.paragraphs.join(' ') : (it.body || '');
         return !q || (it.title || '').toLowerCase().includes(q) || (pText + ' ' + chText).toLowerCase().includes(q);
       });
+
+      if (!list.length) {
+        body.innerHTML = `<div class="card">${window.__dataMissing ? 'فایلی data.js نەدۆزرایەوە؛ دڵنیابە لە تەنیشت index.html بێت.' : 'هیچ بابەتێک نەدۆزرایەوە.'}</div>`;
+        return;
+      }
 
       if (id === 'books' || id === 'prophets' || id === 'stories') {
         body.innerHTML = `<div class="story-grid">${list.map((it, i) => `
@@ -710,10 +736,12 @@
       try {
         const res = await fetch('https://api.alquran.cloud/v1/surah');
         const json = await res.json();
-        if (json?.data?.length) { list = json.data; localStorage.setItem('sonbol_surah_list_v1', JSON.stringify(list)); }
+        if (json?.data?.length) { list = json.data; safeSetStorage('sonbol_surah_list_v1', JSON.stringify(list)); }
       } catch (_) {
-        const saved = JSON.parse(localStorage.getItem('sonbol_surah_list_v1') || 'null');
-        if (Array.isArray(saved) && saved.length) list = saved;
+        try {
+          const saved = JSON.parse(safeGetStorage('sonbol_surah_list_v1') || 'null');
+          if (Array.isArray(saved) && saved.length) list = saved;
+        } catch (_) {}
       }
       sel.innerHTML = list.map(s => `<option value="${s.number}">${s.number}. ${s.name}</option>`).join('');
       sel.value = String(currentSurah);
@@ -732,7 +760,7 @@
           ayahs: ar.ayahs.map((a, i) => ({ num: a.numberInSurah, text: a.text, tafsir: json.data[1].ayahs[i]?.text || '', audio: json.data[2].ayahs[i]?.audio || '' }))
         };
         offlineMap[key] = data;
-        localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(offlineMap));
+        safeSetStorage(OFFLINE_QURAN_KEY, JSON.stringify(offlineMap));
       }
       let saved = 0;
       for (const a of data.ayahs) {
@@ -753,7 +781,8 @@
       const btn = document.getElementById('downloadSurahBtn');
       const reciter = document.getElementById('reciterSelect').value || 'ar.alafasy';
       btn.disabled = true;
-      const offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
+      let offlineMap = {};
+      try { offlineMap = JSON.parse(safeGetStorage(OFFLINE_QURAN_KEY) || '{}'); } catch (_) {}
       const { saved } = await fetchAndCacheSurah(currentSurah, reciter, offlineMap);
       btn.disabled = false;
       updateOfflineStatusText();
@@ -765,7 +794,8 @@
       isDownloadingAll = true;
       cancelDownloadFlag = false;
       const reciter = document.getElementById('reciterSelect').value || 'ar.alafasy';
-      const offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
+      let offlineMap = {};
+      try { offlineMap = JSON.parse(safeGetStorage(OFFLINE_QURAN_KEY) || '{}'); } catch (_) {}
       const allBtn = document.getElementById('downloadAllQuranBtn');
       const surahBtn = document.getElementById('downloadSurahBtn');
       const cancelBtn = document.getElementById('cancelDownloadBtn');
@@ -777,8 +807,7 @@
 
       for (let s = 1; s <= 114; s++) {
         if (cancelDownloadFlag) break;
-        const pct = Math.round(((s - 1) / 114) * 100);
-        bar.style.width = `${pct}%`;
+        bar.style.width = `${Math.round(((s - 1) / 114) * 100)}%`;
         statusEl.textContent = `داگرتنی هەموو قورئان: سوورەتی ${s} لە ١١٤...`;
         try { await fetchAndCacheSurah(s, reciter, offlineMap); } catch (_) {}
       }
@@ -796,7 +825,8 @@
       const reciter = document.getElementById('reciterSelect').value || 'ar.alafasy';
       const total = currentAyahs.length || 0;
       const cached = total ? await countOfflineSurahAyahs(reciter, currentSurah, total) : 0;
-      const offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
+      let offlineMap = {};
+      try { offlineMap = JSON.parse(safeGetStorage(OFFLINE_QURAN_KEY) || '{}'); } catch (_) {}
       const cachedSurahs = Object.keys(offlineMap).filter(k => k.endsWith(`_${reciter}`)).length;
       document.getElementById('offlineStatusText').textContent = `سوورەت: ${cached}/${total} ئایەت • تێکڕای قورئان: ${cachedSurahs}/١١٤ سوورەت`;
     }
@@ -806,7 +836,8 @@
       document.getElementById('surahSelect').value = String(currentSurah);
       const reciter = document.getElementById('reciterSelect').value || 'ar.alafasy';
       const key = `${currentSurah}_${reciter}`;
-      const offlineMap = JSON.parse(localStorage.getItem(OFFLINE_QURAN_KEY) || '{}');
+      let offlineMap = {};
+      try { offlineMap = JSON.parse(safeGetStorage(OFFLINE_QURAN_KEY) || '{}'); } catch (_) {}
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${currentSurah}/editions/quran-uthmani,ku.asan,${reciter}`);
         const json = await res.json();
@@ -814,7 +845,7 @@
         currentSurahMeta = { name: ar.name, rev: ar.revelationType === 'Meccan' ? 'مەککەیی' : 'مەدەنی' };
         currentAyahs = ar.ayahs.map((a, i) => ({ num: a.numberInSurah, text: a.text, tafsir: json.data[1].ayahs[i]?.text || '', audio: json.data[2].ayahs[i]?.audio || '' }));
         offlineMap[key] = { meta: currentSurahMeta, ayahs: currentAyahs };
-        localStorage.setItem(OFFLINE_QURAN_KEY, JSON.stringify(offlineMap));
+        safeSetStorage(OFFLINE_QURAN_KEY, JSON.stringify(offlineMap));
       } catch (_) {
         const c = offlineMap[key]; if (!c) { showToast('ئەم سوورەتە لە ئۆفلایندا نییە'); return; }
         currentSurahMeta = c.meta; currentAyahs = c.ayahs;
@@ -842,19 +873,22 @@
     async function loadPrayer() {
       const idx = Number(document.getElementById('citySel')?.value || 0);
       const c = CITIES[idx] || CITIES[0];
-      const cache = JSON.parse(localStorage.getItem(OFFLINE_PRAYER_KEY) || '{}');
+      let cache = {};
+      try { cache = JSON.parse(safeGetStorage(OFFLINE_PRAYER_KEY) || '{}'); } catch (_) {}
       let t = cache[idx] || c.offline;
       try {
         const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${c.lat}&longitude=${c.lon}&method=3`);
-        t = (await res.json()).data.timings; cache[idx] = t; localStorage.setItem(OFFLINE_PRAYER_KEY, JSON.stringify(cache));
+        t = (await res.json()).data.timings; cache[idx] = t; safeSetStorage(OFFLINE_PRAYER_KEY, JSON.stringify(cache));
       } catch (_) {}
       const rows = [['بەیانی',t.Fajr],['خۆرهەڵات',t.Sunrise],['نیوەڕۆ',t.Dhuhr],['عەسر',t.Asr],['مەغریب',t.Maghrib],['عیشا',t.Isha]];
       document.getElementById('prayerCards').innerHTML = rows.map(([k,v])=>`<div class="card"><h3>${k}</h3><p>${v}</p></div>`).join('');
     }
 
+    window.onerror = function() {
+      try { document.getElementById('coverOverlay')?.classList.add('hidden'); } catch (_) {}
+    };
     window.addEventListener('online', updateNetworkBadge);
     window.addEventListener('offline', updateNetworkBadge);
-    registerOfflineServiceWorker();
     loadPrefs(); applyDialectUI(); renderGrid(); loadSurahs();
   </script>
 </body>
