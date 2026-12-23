@@ -51,7 +51,6 @@
       overflow-x: hidden;
     }
 
-    /* باگراوندی ئیسلامیی ورد و نایاب (Rub el Hizb + Arabesque Rosette) */
     .islamic-bg {
       position: fixed;
       inset: 0;
@@ -89,11 +88,13 @@
       background: var(--surface); padding: 12px 16px; display: flex; flex-wrap: wrap;
       gap: 10px; align-items: center; justify-content: space-between;
       border-bottom: 1.5px solid rgba(232, 192, 104, 0.4);
+      position: sticky; top: 0; z-index: 25; backdrop-filter: blur(12px);
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .brand-orb {
       width: 42px; height: 42px; border-radius: 13px; overflow: hidden;
       background: linear-gradient(145deg, #F3D382, #B88624); display: grid; place-items: center; color: #081218; font-size: 20px;
+      box-shadow: 0 8px 20px rgba(232, 192, 104, 0.25);
     }
     .brand-orb img { width: 100%; height: 100%; object-fit: cover; }
     .brand { font-family: 'Noto Naskh Arabic', serif; font-size: 25px; font-weight: 700; color: var(--gold); }
@@ -104,11 +105,17 @@
     .net-badge.offline { border-color: rgba(232, 192, 104, 0.6); background: rgba(232, 192, 104, 0.18); color: var(--gold); }
 
     .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-bottom: 1px solid rgba(232, 192, 104, 0.18); background: rgba(0,0,0,0.14); }
+    .nav-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(232, 192, 104, 0.1); border: 1px solid rgba(232, 192, 104, 0.28); transition: all 0.2s ease; }
+    .nav-pill.active, .nav-pill:hover { background: linear-gradient(145deg, #F4D58D, #C7952D); color: #081218; border-color: transparent; }
+
     select, input, button {
       background: var(--card-a); color: var(--text);
       border: 1px solid rgba(232, 192, 104, 0.38); border-radius: 11px;
       padding: 7px 11px; font-family: inherit; font-size: 13px; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    button:active { transform: scale(0.96); }
     input { cursor: text; min-width: 150px; }
     button.active { border-color: var(--cyan); color: var(--cyan); }
     .btn-gold { background: linear-gradient(145deg, #F4D58D, #C7952D); color: #081218; font-weight: 800; border: none; }
@@ -116,22 +123,67 @@
     .btn-danger { background: rgba(214, 69, 69, 0.22); color: #ffb4b4; border: 1px solid rgba(214, 69, 69, 0.6); font-weight: 700; }
 
     .hub { padding: 18px; }
-    .hub-title { color: var(--gold); font-size: 18px; font-weight: 800; margin-bottom: 14px; }
-    .icon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .hub-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .hub-title { color: var(--gold); font-size: 18px; font-weight: 800; }
+
+    /* 3D Motion Graphic Icon Tiles */
+    .icon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; perspective: 1000px; }
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0px) rotateX(0deg); }
+      50% { transform: translateY(-4px) rotateX(3deg); }
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
     .icon-tile {
+      position: relative; overflow: hidden;
       background: linear-gradient(160deg, var(--card-a), var(--card-b));
-      border: 1px solid rgba(232, 192, 104, 0.32); border-radius: 18px;
-      padding: 18px 8px 14px; text-align: center; cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      border: 1px solid rgba(232, 192, 104, 0.34); border-radius: 20px;
+      padding: 20px 10px 16px; text-align: center; cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      animation: float3D 4.8s ease-in-out infinite;
     }
-    .icon-tile:hover { transform: translateY(-3px); border-color: var(--cyan); }
+    .icon-tile:nth-child(2n) { animation-delay: 0.9s; }
+    .icon-tile:nth-child(3n) { animation-delay: 1.7s; }
+    .icon-tile::before {
+      content: ""; position: absolute; inset: 0; width: 55%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      transform: translateX(-140%) skewX(-22deg); pointer-events: none;
+    }
+    .icon-tile:hover {
+      transform: translateY(-7px) rotateX(6deg) rotateY(-4deg) scale(1.02);
+      border-color: var(--cyan);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.42), 0 0 24px rgba(34, 184, 207, 0.22);
+    }
+    .icon-tile:hover::before { animation: sheenSweep 0.85s ease forwards; }
+    .icon-tile.triggered { transform: scale(0.94) rotateX(-5deg); border-color: var(--gold); }
     .icon-orb {
-      width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 15px;
-      display: grid; place-items: center; background: rgba(232, 192, 104, 0.16);
-      border: 1px solid rgba(232, 192, 104, 0.4);
+      position: relative;
+      width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 18px;
+      display: grid; place-items: center;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 245, 205, 0.42), transparent 55%),
+        linear-gradient(145deg, rgba(232, 192, 104, 0.28), rgba(34, 184, 207, 0.14));
+      border: 1px solid rgba(232, 192, 104, 0.55);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .icon-tile svg { width: 25px; height: 25px; stroke: var(--gold); fill: none; stroke-width: 1.9; }
-    .icon-tile span { display: block; font-size: 13px; font-weight: 700; }
+    .icon-orb::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 21px;
+      border: 1.5px solid var(--gold); opacity: 0; pointer-events: none;
+    }
+    .icon-tile:hover .icon-orb { transform: translateZ(16px) rotate(-6deg) scale(1.08); }
+    .icon-tile:hover .icon-orb::after { animation: pulseRing 1.3s ease-out infinite; }
+    .icon-tile svg { width: 28px; height: 28px; stroke: var(--gold); fill: none; stroke-width: 2; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45)); }
+    .icon-tile span { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
 
     .page-view { margin: 14px; background: var(--surface); border: 1px solid rgba(34, 184, 207, 0.36); border-radius: 20px; padding: 16px; }
     .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(232, 192, 104, 0.22); }
@@ -143,10 +195,11 @@
     .meta { color: var(--cyan); font-size: 12px; margin-bottom: 4px; display: block; font-weight: 700; }
 
     .story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
-    .story-icon-tile { background: linear-gradient(165deg, var(--card-a), var(--card-b)); border: 1px solid rgba(232, 192, 104, 0.3); border-radius: 16px; padding: 14px 10px; text-align: center; cursor: pointer; }
+    .story-icon-tile { background: linear-gradient(165deg, var(--card-a), var(--card-b)); border: 1px solid rgba(232, 192, 104, 0.3); border-radius: 16px; padding: 14px 10px; text-align: center; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .story-icon-tile:hover { transform: translateY(-3px); border-color: var(--cyan); }
     .story-badge { width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 12px; background: rgba(232,192,104,0.2); color: var(--gold); display: grid; place-items: center; font-weight: 800; }
 
-    /* Fullscreen Reader with Detailed Islamic Background inside Books/Library */
+    /* Fullscreen Reader */
     .reader-overlay { display: none; position: fixed; inset: 0; z-index: 95; background: var(--bg); flex-direction: column; height: 100dvh; }
     .reader-overlay.open { display: flex; }
     .reader-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1.5px solid rgba(232, 192, 104, 0.45); }
@@ -218,9 +271,27 @@
     .qb-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 12px; background: transparent; border: 1px solid transparent; font-size: 11px; font-weight: 700; }
     .qb-btn svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.9; }
 
-    .toast { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #061015; font-weight: 800; padding: 8px 20px; border-radius: 999px; display: none; z-index: 130; font-size: 13px; }
-    footer { padding: 18px; text-align: center; border-top: 1px solid rgba(232, 192, 104, 0.25); }
-    .credit { color: var(--gold); font-weight: 800; font-size: 13px; }
+    .toast { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #061015; font-weight: 800; padding: 8px 20px; border-radius: 999px; display: none; z-index: 130; font-size: 13px; box-shadow: 0 10px 24px rgba(0,0,0,0.4); }
+
+    /* Footer, Social Icons & Thanks */
+    footer { padding: 24px 18px; text-align: center; border-top: 1px solid rgba(232, 192, 104, 0.25); background: rgba(0,0,0,0.18); }
+    .social-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    .social-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px;
+      text-decoration: none; font-size: 12.5px; font-weight: 700; color: var(--text);
+      background: linear-gradient(155deg, var(--card-a), var(--card-b));
+      border: 1px solid rgba(232, 192, 104, 0.36);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .social-btn:hover { transform: translateY(-3px) scale(1.04); border-color: var(--cyan); box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
+    .social-btn svg { width: 17px; height: 17px; fill: currentColor; }
+    .thanks-box {
+      max-width: 720px; margin: 12px auto 10px; padding: 12px 16px; border-radius: 16px;
+      background: rgba(232, 192, 104, 0.09); border: 1px dashed rgba(232, 192, 104, 0.38);
+      font-size: 13px; color: var(--muted); line-height: 1.85;
+    }
+    .thanks-box strong { color: var(--gold); }
+    .credit { color: var(--gold); font-weight: 800; font-size: 14px; letter-spacing: 0.3px; }
 
     @media (max-width: 600px) { .icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
@@ -232,38 +303,47 @@
     <div class="cover-card">
       <div class="cover-title" id="coverAppName">سونبول</div>
       <div class="cover-sub" id="coverSub">قورئانی پیرۆز • کتێبخانە • ٢٢ چیرۆک • ٢٤٠ فەرموودە • ئۆفلاین</div>
-      <button class="btn-gold" id="enterBtn" style="padding:12px 26px;font-size:15px;" onclick="enterApp();">کردنەوەی پلاتفۆرم</button>
+      <button class="btn-gold" id="enterBtn" style="padding:12px 26px;font-size:15px;" onclick="playUiSound('open'); enterApp();">کردنەوەی پلاتفۆرم</button>
     </div>
   </div>
 
   <div class="shell" id="mainShell">
     <header>
-      <div class="brand-wrap" onclick="goHomeHub()">
+      <div class="brand-wrap" onclick="playUiSound('click'); goHomeHub();">
         <div class="brand-orb"><img src="logo.jpg" alt="سونبول" onerror="this.style.display='none'; this.parentElement.textContent='۞';" /></div>
         <div class="brand" id="headerBrand">سونبول</div>
         <span class="net-badge" id="netBadge">ئۆنلاین</span>
       </div>
       <div class="controls">
-        <select id="dialectSelect" onchange="savePrefs(); applyDialectUI(); renderGrid(); renderActiveView();">
+        <select id="dialectSelect" onchange="playUiSound('click'); savePrefs(); applyDialectUI(); renderGrid(); renderActiveView();">
           <option value="sorani">کوردی سۆرانی</option>
           <option value="badini">کوردی بادینی</option>
         </select>
-        <button id="themeBtn" onclick="toggleDayNight()">شەو / ڕۆژ</button>
-        <button id="oledBtn" onclick="toggleOled()">OLED</button>
+        <button id="themeBtn" onclick="playUiSound('click'); toggleDayNight();">شەو / ڕۆژ</button>
+        <button id="oledBtn" onclick="playUiSound('click'); toggleOled();">OLED</button>
         <button id="soundBtn" class="active" onclick="toggleClickSound()">دەنگ</button>
-        <button id="clearBtn" onclick="clearAllAppData()">پاککردنەوە</button>
+        <button class="btn-cyan" id="shareBtn" onclick="playUiSound('click'); shareApp();">شێرکردن</button>
+        <button id="clearBtn" onclick="playUiSound('click'); clearAllAppData();">پاککردنەوە</button>
       </div>
     </header>
 
+    <nav class="nav-pills" id="topMenuPills" aria-label="مینوی سەرەکی"></nav>
+
     <section class="hub" id="hubSection">
-      <div class="hub-title" id="hubTitle">بەشەکان</div>
+      <div class="hub-head">
+        <div class="hub-title" id="hubTitle">بەشەکان</div>
+        <div class="controls">
+          <button class="btn-gold" onclick="playUiSound('open'); openQuranScreen();">قورئانی پیرۆز</button>
+          <button onclick="playUiSound('click'); shareApp();">📤 شێرکردن بۆ برادەران</button>
+        </div>
+      </div>
       <div class="icon-grid" id="iconGrid"></div>
     </section>
 
     <section class="page-view" id="pageSection" style="display:none;">
       <div class="page-head">
         <div class="controls">
-          <button class="btn-gold" id="backBtn" onclick="goHomeHub()">→ گەڕانەوە</button>
+          <button class="btn-gold" id="backBtn" onclick="playUiSound('click'); goHomeHub()">→ گەڕانەوە</button>
           <h2 id="pageTitle">بەش</h2>
         </div>
         <div class="controls">
@@ -274,35 +354,65 @@
     </section>
 
     <footer>
-      <div class="credit" id="creditText">دروستکردنی وێبسایت Ahmad Tayb — سونبول</div>
+      <div class="social-row" aria-label="پڕۆفایلەکانی دروستکەر">
+        <a class="social-btn" href="https://www.facebook.com/share/1H6YdVP6fq/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" onclick="playUiSound('open')">
+          <svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.5v3.2h2.8V22h3.2z"/></svg>
+          <span>فەیسبوک</span>
+        </a>
+        <a class="social-btn" href="https://www.instagram.com/ahmadtayb0?igsi=MWE1c2xnM3VvZDhpNg%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" onclick="playUiSound('open')">
+          <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm4.2 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 1.8a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zm5.2-3.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>
+          <span>ئینستاگرام</span>
+        </a>
+        <a class="social-btn" href="https://snapchat.com/t/Yi6cXjIX" target="_blank" rel="noopener noreferrer" onclick="playUiSound('open')">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5c2.9 0 4.8 2.1 4.8 4.9 0 .9-.2 1.7-.4 2.2.3.2.8.3 1.4.4.4.1.7.4.7.8 0 .5-.5.8-1.1 1-.3.1-.5.3-.5.5 0 .6 1.1 1.8 2.5 2.3.4.1.6.5.5.9-.2.5-1.1.8-2.2 1-.3.1-.5.3-.6.7-.1.4-.3.7-.7.7-.6 0-1.3-.3-2.2-.3-.9 0-1.6.4-2.5.4s-1.6-.4-2.5-.4c-.9 0-1.6.3-2.2.3-.4 0-.6-.3-.7-.7-.1-.4-.3-.6-.6-.7-1.1-.2-2-.5-2.2-1-.1-.4.1-.8.5-.9 1.4-.5 2.5-1.7 2.5-2.3 0-.2-.2-.4-.5-.5-.6-.2-1.1-.5-1.1-1 0-.4.3-.7.7-.8.6-.1 1.1-.2 1.4-.4-.2-.5-.4-1.3-.4-2.2 0-2.8 1.9-4.9 4.8-4.9z"/></svg>
+          <span>سناپچات</span>
+        </a>
+        <a class="social-btn" href="https://www.tiktok.com/@ahmadtayb0?_r=1&_t=ZS-99KXC8iNuZc" target="_blank" rel="noopener noreferrer" onclick="playUiSound('open')">
+          <svg viewBox="0 0 24 24"><path d="M16.6 2h-3.1v13.4a2.7 2.7 0 1 1-2.7-2.7c.3 0 .6 0 .8.1V9.6a5.9 5.9 0 1 0 5 5.8V8.5a7.3 7.3 0 0 0 4.3 1.4V6.8A4.3 4.3 0 0 1 16.6 2z"/></svg>
+          <span>تیک تۆک</span>
+        </a>
+        <a class="social-btn" href="https://wa.me/9647503307665" target="_blank" rel="noopener noreferrer" onclick="playUiSound('open')">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.2 14.3c-.2.6-1.3 1.1-1.8 1.2-.5.1-1.1.1-1.8-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.5.2.6.9 2.1.9 2.2.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.1.2-.3.3-.4.5-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.2.7-.1.3.1 1.9.9 2.2 1.1.3.1.5.2.6.3.1.2.1.9-.1 1.5z"/></svg>
+          <span>وەتسئاپ</span>
+        </a>
+        <a class="social-btn" href="https://t.me/ahmadtayb0" target="_blank" rel="noopener noreferrer" onclick="playUiSound('open')">
+          <svg viewBox="0 0 24 24"><path d="M21.5 3.6 2.6 10.9c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.2-7.1c.5-.3 1-.1.6.2l-9.1 8.2-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8L22.9 5c.3-1.2-.4-1.8-1.4-1.4z"/></svg>
+          <span>تلیگرام</span>
+        </a>
+      </div>
+
+      <div class="thanks-box">
+        <strong>سوپاس و پێزانین:</strong> سوپاسی بێپایان بۆ هەموو قورئانخوێنان، وەرگێڕان و تەفسیرنووسان، نووسەرانی کتێبە ئیسلامییەکان، و هەر کەسێک کە هاوکار بووە لە بڵاوکردنەوەی زانست و خێر و شێرکردنی ئەم بەرنامەیە.
+      </div>
+      <div class="credit" id="creditText">دروستکردنی بەرنامە: Ahmad Tayb — سونبول</div>
     </footer>
   </div>
 
-  <!-- Fullscreen Reader for Books, Stories & Prophets -->
+  <!-- Fullscreen Reader -->
   <div class="reader-overlay" id="detailReader">
     <div class="reader-topbar">
-      <button class="btn-gold" id="readerBackBtn" onclick="closeDetailReader()">→ گەڕانەوە</button>
+      <button class="btn-gold" id="readerBackBtn" onclick="playUiSound('click'); closeDetailReader()">→ گەڕانەوە</button>
       <strong id="detailTopTitle" style="color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></strong>
       <div class="controls">
-        <button onclick="adjustDetailFont(-2)">A-</button>
-        <button onclick="adjustDetailFont(2)">A+</button>
-        <button id="readerFullscreenBtn" onclick="toggleNativeFullscreen()">تەواو-شاشە</button>
+        <button onclick="playUiSound('click'); adjustDetailFont(-2)">A-</button>
+        <button onclick="playUiSound('click'); adjustDetailFont(2)">A+</button>
+        <button id="readerFullscreenBtn" onclick="playUiSound('click'); toggleNativeFullscreen()">تەواو-شاشە</button>
       </div>
     </div>
     <div class="reader-scroll" id="detailScroll"></div>
     <div class="reader-nav">
-      <button id="prevDetailBtn" onclick="stepDetailReader(-1)">← پێشوو</button>
-      <button class="btn-cyan" id="detailBookmarkBtn" onclick="toggleDetailBookmark()">دڵخواز</button>
-      <button id="nextDetailBtn" onclick="stepDetailReader(1)">داهاتوو →</button>
+      <button id="prevDetailBtn" onclick="playUiSound('click'); stepDetailReader(-1)">← پێشوو</button>
+      <button class="btn-cyan" id="detailBookmarkBtn" onclick="playUiSound('click'); toggleDetailBookmark()">دڵخواز</button>
+      <button id="nextDetailBtn" onclick="playUiSound('click'); stepDetailReader(1)">داهاتوو →</button>
     </div>
   </div>
 
   <!-- Quran Screen -->
   <div class="quran-screen" id="quranScreen">
     <div class="quran-topbar">
-      <button class="btn-gold" onclick="closeQuranScreen()">→ گەڕانەوە</button>
+      <button class="btn-gold" onclick="playUiSound('click'); closeQuranScreen()">→ گەڕانەوە</button>
       <div class="quran-topbar-title" id="quranTopTitle">قورئانی پیرۆز</div>
-      <button onclick="toggleQuranMenu()" style="font-size:18px;padding:6px 12px;">☰</button>
+      <button onclick="playUiSound('click'); toggleQuranMenu()" style="font-size:18px;padding:6px 12px;">☰</button>
     </div>
     <div class="quran-menu-drawer" id="quranMenuDrawer">
       <select id="surahSelect" onchange="loadSurah(this.value, isContinuous); toggleQuranMenu(false);"></select>
@@ -367,20 +477,47 @@
       Object.keys(memoryStorage).forEach(k => delete memoryStorage[k]);
     }
 
+    // دەنگی کارلێکەری پرۆفیشناڵ بە Web Audio API (بێ پێویستی بە فایلی دەرەکی)
+    let audioCtx = null;
+    function playUiSound(type = 'click') {
+      if (!state.clickSound) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const notes = type === 'open' ? [523.25, 659.25, 783.99] : [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'open' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.075, now + idx * 0.055 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.18);
+        });
+      } catch (_) {}
+    }
+
     const UI_TEXT = {
       sorani: {
         brand: 'سونبول', sub: 'قورئانی پیرۆز • کتێبخانە • ٢٢ چیرۆک • ٢٤٠ فەرموودە • ئۆفلاین',
         enter: 'کردنەوەی پلاتفۆرم', hubTitle: 'بەشەکان', back: '→ گەڕانەوە', search: 'گەڕان...',
         online: 'ئۆنلاین', offline: 'ئۆفلاین', day: 'ڕۆژ', night: 'شەو', sound: 'دەنگ',
-        clear: 'پاککردنەوە', bookmark: 'دڵخواز', bookmarked: 'لە دڵخوازە ✓',
-        prev: '← پێشوو', next: 'داهاتوو →', fullscreen: 'تەواو-شاشە', credit: 'دروستکردنی وێبسایت Ahmad Tayb — سونبول'
+        share: 'شێرکردن', clear: 'پاککردنەوە', bookmark: 'دڵخواز', bookmarked: 'لە دڵخوازە ✓',
+        prev: '← پێشوو', next: 'داهاتوو →', fullscreen: 'تەواو-شاشە', credit: 'دروستکردنی بەرنامە: Ahmad Tayb — سونبول'
       },
       badini: {
         brand: 'سونبول', sub: 'قورئانا پیرۆز • پەرتووکخانە • ٢٢ چیرۆک • ٢٤٠ فەرموودە • ئۆفلاین',
         enter: 'ڤەکرنا پلاتفۆرمێ', hubTitle: 'پشکێن سەرەکی', back: '→ زڤرین', search: 'لێگەریان...',
         online: 'ئۆنلاین', offline: 'ئۆفلاین', day: 'رۆژ', night: 'شەڤ', sound: 'دەنگ',
-        clear: 'پاقژکرن', bookmark: 'دلخواز', bookmarked: 'د دلخوازێ دایە ✓',
-        prev: '← یێ بەرێ', next: 'یێ بهێت →', fullscreen: 'تەمام-شاشە', credit: 'چێکرنا مالپەری Ahmad Tayb — سونبول'
+        share: 'بەلاڤکرن', clear: 'پاقژکرن', bookmark: 'دلخواز', bookmarked: 'د دلخوازێ دایە ✓',
+        prev: '← یێ بەرێ', next: 'یێ بهێت →', fullscreen: 'تەمام-شاشە', credit: 'چێکرنا بەرنامەی: Ahmad Tayb — سونبول'
       }
     };
 
@@ -406,20 +543,20 @@
     ];
 
     const SVG_ICONS = {
-      quran: '<path d="M4 6c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>',
-      books: '<path d="M5 4h6v16H5zM13 4h6v16h-6z"/>',
-      tajweed: '<path d="M5 19V5l7 4 7-4v14"/>',
-      hajj: '<rect x="5" y="6" width="14" height="14" rx="2"/>',
+      quran: '<path d="M4 6c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><line x1="12" y1="7" x2="12" y2="20"/>',
+      books: '<path d="M5 4h6v16H5zM13 4h6v16h-6z"/><line x1="7" y1="8" x2="9" y2="8"/>',
+      tajweed: '<path d="M5 19V5l7 4 7-4v14"/><circle cx="12" cy="14" r="2"/>',
+      hajj: '<rect x="5" y="6" width="14" height="14" rx="2"/><path d="M5 11h14"/>',
       seerah: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
-      tasbih: '<circle cx="12" cy="12" r="7"/>',
+      tasbih: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="5" r="1.5"/>',
       adhkar: '<path d="M12 3l2.2 4.5L19 9.7l-3.5 3.4.8 4.9L12 15.7 7.7 18l.8-4.9L5 9.7l4.8-2.2z"/>',
-      duas: '<path d="M7 11c-2 0-3 2-3 4v4h16v-4c0-2-1-4-3-4"/>',
+      duas: '<path d="M7 11c-2 0-3 2-3 4v4h16v-4c0-2-1-4-3-4"/><path d="M12 4v7"/>',
       iman: '<path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',
-      names: '<circle cx="12" cy="12" r="3"/>',
+      names: '<circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/>',
       salah: '<path d="M4 20h16"/><path d="M7 20v-7l5-5 5 5v7"/>',
       companions: '<path d="M16 11a4 4 0 1 0-8 0"/><path d="M4 20c0-3.5 3.5-6 8-6s8 2.5 8 6"/>',
       stories: '<path d="M6 4h11a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/>',
-      hadith: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+      hadith: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/>',
       prophets: '<path d="M12 3v18M6 9l6-6 6 6"/>',
       qibla: '<circle cx="12" cy="12" r="9"/><polygon points="12,6 15,12 12,18 9,12"/>',
       prayer: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
@@ -510,6 +647,27 @@
       clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2600);
     }
 
+    async function shareApp() {
+      const shareData = {
+        title: 'سونبول — پلاتفۆرمی 3Dی قورئانی پیرۆز',
+        text: 'بەرنامەی سونبول (قورئانی پیرۆز، کتێبخانە، چیرۆکەکان، فەرموودە و ئۆفلاین) — دروستکردنی Ahmad Tayb',
+        url: window.location.href
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          showToast('سوپاس بۆ شێرکردنی بەرنامەکە ✓');
+          return;
+        }
+      } catch (_) {}
+      try {
+        await navigator.clipboard?.writeText(`${shareData.text}\n${shareData.url}`);
+        showToast('لینک و زانیاری بەرنامە کۆپی کرا ✓');
+      } catch (_) {
+        showToast('لینکەکە کۆپی بکە بۆ برادەرەکانت');
+      }
+    }
+
     function getData() {
       const d = window.SONBOL_DATA || {};
       if (!d.books && d.library) d.books = d.library;
@@ -550,12 +708,27 @@
       document.getElementById('searchInput').placeholder = t.search;
       document.getElementById('themeBtn').textContent = state.theme === 'day' ? t.night : t.day;
       document.getElementById('soundBtn').textContent = t.sound;
+      document.getElementById('shareBtn').textContent = t.share;
       document.getElementById('clearBtn').textContent = t.clear;
       document.getElementById('prevDetailBtn').textContent = t.prev;
       document.getElementById('nextDetailBtn').textContent = t.next;
       document.getElementById('readerFullscreenBtn').textContent = t.fullscreen;
       document.getElementById('creditText').textContent = t.credit;
+      renderTopMenuPills();
       updateNetworkBadge();
+    }
+
+    function renderTopMenuPills() {
+      const isBadini = state.dialect === 'badini';
+      const quickIds = ['quran', 'books', 'stories', 'hadith', 'prophets', 'prayer', 'qibla', 'bookmarks'];
+      const pills = [`<button class="nav-pill ${document.getElementById('pageSection').style.display === 'none' ? 'active' : ''}" onclick="playUiSound('click'); goHomeHub();">${isBadini ? 'سەرەکی' : 'سەرەکی'}</button>`];
+      quickIds.forEach(id => {
+        const s = SECTIONS.find(x => x.id === id);
+        if (!s) return;
+        const isAct = document.getElementById('pageSection').style.display !== 'none' && activeSection === id;
+        pills.push(`<button class="nav-pill ${isAct ? 'active' : ''}" onclick="triggerSectionWithMotion('${id}', this)">${isBadini ? s.badini : s.sorani}</button>`);
+      });
+      document.getElementById('topMenuPills').innerHTML = pills.join('');
     }
 
     function updateNetworkBadge() {
@@ -568,7 +741,7 @@
 
     function toggleDayNight() { state.theme = state.theme === 'day' ? 'night' : 'day'; document.body.classList.toggle('day', state.theme === 'day'); savePrefs(); applyDialectUI(); }
     function toggleOled() { document.body.classList.toggle('oled'); savePrefs(); }
-    function toggleClickSound() { state.clickSound = !state.clickSound; document.getElementById('soundBtn').classList.toggle('active', state.clickSound); savePrefs(); }
+    function toggleClickSound() { state.clickSound = !state.clickSound; document.getElementById('soundBtn').classList.toggle('active', state.clickSound); savePrefs(); playUiSound('click'); }
     function enterApp() { document.getElementById('coverOverlay').classList.add('hidden'); }
     function toggleNativeFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
 
@@ -582,14 +755,29 @@
     function renderGrid() {
       const isBadini = state.dialect === 'badini';
       document.getElementById('iconGrid').innerHTML = SECTIONS.map(s => `
-        <div class="icon-tile" onclick="selectSection('${s.id}')">
+        <div class="icon-tile" onclick="triggerSectionWithMotion('${s.id}', this)">
           <div class="icon-orb"><svg viewBox="0 0 24 24">${SVG_ICONS[s.id]}</svg></div>
           <span>${isBadini ? s.badini : s.sorani}</span>
         </div>
       `).join('');
     }
 
-    function goHomeHub() { closeQuranScreen(); closeDetailReader(); document.getElementById('hubSection').style.display = 'block'; document.getElementById('pageSection').style.display = 'none'; }
+    function triggerSectionWithMotion(id, el) {
+      playUiSound(id === 'quran' ? 'open' : 'click');
+      if (el) {
+        el.classList.add('triggered');
+        setTimeout(() => { el.classList.remove('triggered'); selectSection(id); }, 130);
+      } else {
+        selectSection(id);
+      }
+    }
+
+    function goHomeHub() {
+      closeQuranScreen(); closeDetailReader();
+      document.getElementById('hubSection').style.display = 'block';
+      document.getElementById('pageSection').style.display = 'none';
+      renderTopMenuPills();
+    }
 
     function selectSection(id) {
       if (id === 'quran') { openQuranScreen(); return; }
@@ -600,6 +788,7 @@
       document.getElementById('pageSection').style.display = 'block';
       document.getElementById('pageTitle').textContent = sec ? (isBadini ? sec.badini : sec.sorani) : id;
       document.getElementById('searchInput').value = '';
+      renderTopMenuPills();
       renderActiveView();
     }
 
@@ -611,12 +800,16 @@
       const body = document.getElementById('pageBody');
 
       if (id === 'tasbih') {
-        body.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:52px;color:var(--gold);font-weight:800;" id="tNum">${state.tasbih}</div><button class="btn-gold" style="padding:12px 28px;" onclick="state.tasbih++;savePrefs();document.getElementById('tNum').textContent=state.tasbih;">+١</button></div>`;
+        body.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:52px;color:var(--gold);font-weight:800;" id="tNum">${state.tasbih}</div><button class="btn-gold" style="padding:12px 28px;" onclick="playUiSound('click');state.tasbih++;savePrefs();document.getElementById('tNum').textContent=state.tasbih;">+١</button></div>`;
         return;
       }
       if (id === 'prayer') {
         body.innerHTML = `<select id="citySel" onchange="loadPrayer()" style="margin-bottom:10px;">${CITIES.map((c,i)=>`<option value="${i}">${c.name}</option>`).join('')}</select><div class="cards" id="prayerCards"></div>`;
         loadPrayer(); return;
+      }
+      if (id === 'qibla') {
+        body.innerHTML = `<div class="card" style="text-align:center;padding:28px;"><div class="icon-orb" style="width:74px;height:74px;border-radius:50%;"><svg viewBox="0 0 24 24">${SVG_ICONS.qibla}</svg></div><h3>ئاراستەی قیبلە (مەککەی پیرۆز)</h3><p style="margin-top:8px;">بۆ کوردستان و عێراق بە نزیکەیی لە نێوان ١٨٢° تا ١٩٢° (بەرەو باشوور و کەمێک ڕۆژئاوا) دەبێت.</p></div>`;
+        return;
       }
       if (id === 'hadith') {
         const list = HADITHS_240.filter(h => !q || h.arabic.includes(q) || h.kurdish.includes(q));
@@ -625,7 +818,7 @@
       }
       if (id === 'bookmarks') {
         const list = state.bookmarks || [];
-        body.innerHTML = list.length ? `<div class="cards">${list.map(b => `<div class="card" style="cursor:pointer;" onclick="openDetailReader('${b.type}', ${b.index})"><h3>${b.title}</h3><p>${b.subtitle || ''}</p></div>`).join('')}</div>` : `<div class="card">${isBadini ? 'چ دلخواز نەهاتینە تۆمارکرن.' : 'هیچ دڵخوازێک تۆمار نەکراوە.'}</div>`;
+        body.innerHTML = list.length ? `<div class="cards">${list.map(b => `<div class="card" style="cursor:pointer;" onclick="playUiSound('open');openDetailReader('${b.type}', ${b.index})"><h3>${b.title}</h3><p>${b.subtitle || ''}</p></div>`).join('')}</div>` : `<div class="card">${isBadini ? 'چ دلخواز نەهاتینە تۆمارکرن.' : 'هیچ دڵخوازێک تۆمار نەکراوە.'}</div>`;
         return;
       }
 
@@ -642,7 +835,7 @@
 
       if (id === 'books' || id === 'prophets' || id === 'stories') {
         body.innerHTML = `<div class="story-grid">${list.map((it, i) => `
-          <div class="story-icon-tile" onclick="openDetailReader('${id}', ${i})">
+          <div class="story-icon-tile" onclick="playUiSound('open');openDetailReader('${id}', ${i})">
             <div class="story-badge">${it.num || i + 1}</div>
             <h3 style="color:var(--gold);font-size:14px;margin-bottom:4px;">${(isBadini && it.badini_title) ? it.badini_title : it.title}</h3>
             <span class="meta">${(isBadini && it.badini_subtitle) ? it.badini_subtitle : (it.subtitle || it.author || it.meta || '')}</span>
@@ -669,7 +862,7 @@
 
       let contentHtml = '';
       if (Array.isArray(item.chapters) && item.chapters.length) {
-        const tabs = item.chapters.map((ch, idx) => `<button class="chapter-chip ${idx === detailChapterIndex ? 'active' : ''}" onclick="openDetailReader('${type}', ${detailIndex}, ${idx})">${ch.title}</button>`).join('');
+        const tabs = item.chapters.map((ch, idx) => `<button class="chapter-chip ${idx === detailChapterIndex ? 'active' : ''}" onclick="playUiSound('click');openDetailReader('${type}', ${detailIndex}, ${idx})">${ch.title}</button>`).join('');
         const activeCh = item.chapters[detailChapterIndex] || item.chapters[0];
         contentHtml = `<div class="chapter-tabs">${tabs}</div><h2 class="reader-chapter-heading">${activeCh.title}</h2><p class="reader-p" style="font-size:${detailFontSize}px;">${activeCh.body}</p>`;
       } else {
@@ -712,7 +905,7 @@
     function toggleQuranMenu(force) { const el = document.getElementById('quranMenuDrawer'); if (typeof force === 'boolean') el.classList.toggle('open', force); else el.classList.toggle('open'); }
     function scaleQuran(delta) { state.quranFontScale = Math.max(0.8, Math.min(1.6, Number(((state.quranFontScale || 1) + delta).toFixed(2)))); document.documentElement.style.setProperty('--quran-font-scale', String(state.quranFontScale)); savePrefs(); }
     function toggleTranslationPanel() { state.showTranslation = !state.showTranslation; document.getElementById('tafsirCard').style.display = state.showTranslation ? 'block' : 'none'; savePrefs(); }
-    function togglePlay() { if (isContinuous && !audio.paused) { isContinuous = false; audio.pause(); } else { isContinuous = true; playAyah(currentIndex); } }
+    function togglePlay() { playUiSound('click'); if (isContinuous && !audio.paused) { isContinuous = false; audio.pause(); } else { isContinuous = true; playAyah(currentIndex); } }
 
     async function playAyah(i) {
       const ayah = currentAyahs[i]; if (!ayah) return;
@@ -861,14 +1054,15 @@
     }
 
     function onAyahClick(i) {
+      playUiSound('click');
       currentIndex = i;
       document.querySelectorAll('.ayah').forEach(e => e.classList.remove('active'));
       document.getElementById(`a-${i}`)?.classList.add('active');
       document.getElementById('tafsirTitle').textContent = `ئایەتی ${currentAyahs[i].num}`;
       document.getElementById('tafsirText').textContent = currentAyahs[i].tafsir || '';
     }
-    function nextSurah() { loadSurah(Math.min(114, currentSurah + 1), isContinuous); }
-    function prevSurah() { loadSurah(Math.max(1, currentSurah - 1), isContinuous); }
+    function nextSurah() { playUiSound('click'); loadSurah(Math.min(114, currentSurah + 1), isContinuous); }
+    function prevSurah() { playUiSound('click'); loadSurah(Math.max(1, currentSurah - 1), isContinuous); }
 
     async function loadPrayer() {
       const idx = Number(document.getElementById('citySel')?.value || 0);
